@@ -55,8 +55,7 @@ change these terms unless it says so.
 
 ## 7. Third-party software and standard libraries
 
-Relational-Systems-Ontology includes third-party software, each part under its own license, listed in https://github.com/fitzsystems/Relational-Systems-Ontology/issues. Those licenses govern
-those parts, and nothing here limits the rights they grant.
+Relational-Systems-Ontology includes third-party software, each part under its own license, listed in https://github.com/fitzsystems/Relational-Systems-Ontology/Third-Party-Licenses.md. Those licenses govern those parts, and nothing here limits the rights they grant.
 
 ## 8. No warranty
 
