@@ -1,0 +1,66 @@
+@prefix stpa: <https://example.org/rso/stpa#> .
+@prefix arch: <https://example.org/rso/architecture#> .
+@prefix rso: <https://example.org/rso#> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ex: <https://example.org/rso/examples/stpa-door#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/rso/examples/stpa-door> a owl:Ontology ;
+  owl:imports <https://example.org/rso/stpa> ;
+  rdfs:comment "Hypothetical design fixture only. No installation, test result, hazard conclusion or rail safety requirement is asserted."@en .
+
+ex:DoorDesign a arch:ArchitectureDefinition .
+ex:BusContract a arch:InterfaceContract ; arch:permitsRole arch:Producer, arch:Consumer .
+ex:ControllerDefinition a arch:ComponentDefinition .
+ex:ControllerUsage a arch:ComponentUsage ; arch:usesDefinition ex:ControllerDefinition ; arch:inArchitecture ex:DoorDesign .
+ex:ControllerEndpoint a arch:EndpointDefinition ; arch:endpointOf ex:ControllerUsage ; arch:hasContract ex:BusContract .
+ex:DoorMechanismDefinition a arch:ComponentDefinition .
+ex:DoorMechanismUsage a arch:ComponentUsage ; arch:usesDefinition ex:DoorMechanismDefinition ; arch:inArchitecture ex:DoorDesign .
+ex:DoorMechanismEndpoint a arch:EndpointDefinition ; arch:endpointOf ex:DoorMechanismUsage ; arch:hasContract ex:BusContract .
+ex:ObstructionSensorDefinition a arch:ComponentDefinition .
+ex:ObstructionSensorUsage a arch:ComponentUsage ; arch:usesDefinition ex:ObstructionSensorDefinition ; arch:inArchitecture ex:DoorDesign .
+ex:ObstructionSensorEndpoint a arch:EndpointDefinition ; arch:endpointOf ex:ObstructionSensorUsage ; arch:hasContract ex:BusContract .
+ex:DoorBus a arch:ConnectionDefinition ; arch:connectionScope ex:DoorDesign ;
+  arch:joinsEndpoint ex:ControllerEndpoint, ex:DoorMechanismEndpoint, ex:ObstructionSensorEndpoint .
+ex:DiscreteReport a arch:TransferModeDescription ; rdfs:label "Discrete message" .
+ex:CommandSubject a arch:TransferredSubjectDescription ; rdfs:label "Reversal command" .
+ex:CommandExchange a arch:ExchangeDefinition ; arch:onConnection ex:DoorBus ;
+  arch:transferredSubject ex:CommandSubject ; arch:transferMode ex:DiscreteReport ; arch:hasParticipation ex:CommandSource, ex:CommandTarget .
+ex:CommandSource a arch:ExchangeParticipation ; arch:participatingEndpoint ex:ControllerEndpoint ; arch:assignedRole arch:Producer .
+ex:CommandTarget a arch:ExchangeParticipation ; arch:participatingEndpoint ex:DoorMechanismEndpoint ; arch:assignedRole arch:Consumer .
+ex:FeedbackSubject a arch:TransferredSubjectDescription ; rdfs:label "Obstruction detection report" .
+ex:FeedbackExchange a arch:ExchangeDefinition ; arch:onConnection ex:DoorBus ;
+  arch:transferredSubject ex:FeedbackSubject ; arch:transferMode ex:DiscreteReport ; arch:hasParticipation ex:FeedbackSource, ex:FeedbackTarget .
+ex:FeedbackSource a arch:ExchangeParticipation ; arch:participatingEndpoint ex:ObstructionSensorEndpoint ; arch:assignedRole arch:Producer .
+ex:FeedbackTarget a arch:ExchangeParticipation ; arch:participatingEndpoint ex:ControllerEndpoint ; arch:assignedRole arch:Consumer .
+
+ex:DoorControlView a stpa:ControlStructureView ; stpa:coversArchitecture ex:DoorDesign ;
+  stpa:analysisPurpose "Describe local obstruction-response control and feedback." ;
+  stpa:hasRoleAssignment ex:ControllerRole, ex:MechanismRole, ex:SensorRole ; stpa:hasLoop ex:ObstructionResponse .
+ex:ControllerRole a stpa:ControllerAssignment ; stpa:assignedUsage ex:ControllerUsage ;
+  stpa:controlResponsibility "Decide whether to command reversal from available information." ; stpa:processModel ex:ControllerEstimate .
+ex:MechanismRole a stpa:ControlledProcessAssignment ; stpa:assignedUsage ex:DoorMechanismUsage ; stpa:controlledBehavior ex:PlantRelation .
+ex:SensorRole a stpa:SensorAssignment ; stpa:assignedUsage ex:ObstructionSensorUsage .
+ex:ObstructionResponse a stpa:ControlLoopSpecification ; stpa:controller ex:ControllerRole ;
+  stpa:controlledProcess ex:MechanismRole ; stpa:controlSegment ex:ReverseCommandPath ; stpa:feedbackSegment ex:DetectionPath .
+ex:ReverseCommandPath a stpa:ControlActionPath ; stpa:usesExchange ex:CommandExchange ;
+  stpa:sourceParticipation ex:CommandSource ; stpa:targetParticipation ex:CommandTarget .
+ex:DetectionPath a stpa:FeedbackPath ; stpa:usesExchange ex:FeedbackExchange ;
+  stpa:sourceParticipation ex:FeedbackSource ; stpa:targetParticipation ex:FeedbackTarget .
+ex:ControllerEstimate a stpa:ControllerProcessModel ; stpa:hasStateCorrespondence ex:ObstructionStatePair .
+ex:ObstructionStatePair a stpa:ProcessStateCorrespondence ;
+  stpa:estimateRelation ex:EstimateRelation ; stpa:estimateCoordinate ex:EstimatedObstruction ;
+  stpa:processStateRelation ex:PlantRelation ; stpa:processStateCoordinate ex:PhysicalObstruction .
+ex:EstimateRelation a rso:RelationSpecification ; rso:relationSignature ex:EstimateSignature .
+ex:PlantRelation a rso:RelationSpecification ; rso:relationSignature ex:PlantSignature .
+ex:EstimateSignature a rso:ModelSignature ; rso:hasCoordinate ex:EstimatedObstruction .
+ex:PlantSignature a rso:ModelSignature ; rso:hasCoordinate ex:PhysicalObstruction .
+ex:EstimatedObstruction a rso:CoordinateDefinition ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:ObstructionDomain ;
+  rdfs:label "Controller estimate of obstruction" .
+ex:PhysicalObstruction a rso:CoordinateDefinition ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:ObstructionDomain ;
+  rdfs:label "Physical obstruction state as represented in the plant model" .
+ex:ObstructionDomain a rso:ValueDomainSpecification ; rdfs:comment "Illustrative status domain: present, absent, or unknown." .

@@ -1,0 +1,312 @@
+# RSO 0.1.0 draft. Replace example.org before production publication.
+@prefix rso: <https://example.org/rso#> .
+@prefix ex: <https://example.org/rso/examples/train-door#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/rso> a owl:Ontology ;
+  owl:versionIRI <https://example.org/rso/0.1.0> ; owl:versionInfo "0.1.0 draft" ;
+  owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.ttl>,
+    <https://www.commoncoreontologies.org/2026-08-13/InformationEntityOntology>,
+    <https://www.commoncoreontologies.org/2026-08-13/ArtifactOntology> ;
+  rdfs:label "Relational Systems Ontology"@en ;
+  dcterms:source "M. D. Mesarovic, General Systems Theory and Its Mathematical Foundation (1967), DTIC AD0659485, sections 1, 2 and 5.",
+    "Mahlum et al., Formal Structures in Systems Ontology towards Air Traffic Management Architectures (2025), NASA/TM-20250010771, sections 2 and 4 and Appendix A." ;
+  rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Validate unique coordinate indices, agreement of signatures and domains, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
+
+# Classes. CCO: 00958 information content; 00853 descriptive; 00965 prescriptive.
+rso:RelationalSystemModel a owl:Class ; rdfs:label "relational system model"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information content specifying a scoped relation over a coordinate signature, independently of implementation."@en .
+
+rso:TerminalSystemModel a owl:Class ; rdfs:label "terminal system model"@en ;
+  rdfs:subClassOf rso:RelationalSystemModel ;
+  skos:definition "A relational system model whose boundary coordinates partition into inputs X and outputs Y, specifying S as a subset of X times Y."@en .
+
+rso:ModelSignature a owl:Class ; rdfs:label "model signature"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "An ordered coordinate scheme. Coordinate indices determine order within this signature."@en .
+
+rso:CoordinateDefinition a owl:Class ; rdfs:label "coordinate definition"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "A signature-local definition of a modeled variable, distinct from what it represents."@en .
+
+rso:InputCoordinate a owl:Class ; rdfs:label "input coordinate"@en ;
+  rdfs:subClassOf rso:CoordinateDefinition ;
+  skos:definition "A coordinate in the terminal input partition."@en .
+
+rso:OutputCoordinate a owl:Class ; rdfs:label "output coordinate"@en ;
+  rdfs:subClassOf rso:CoordinateDefinition ;
+  skos:definition "A coordinate in the terminal output partition."@en .
+
+rso:AuxiliaryStateCoordinate a owl:Class ; rdfs:label "auxiliary state coordinate"@en ;
+  rdfs:subClassOf rso:CoordinateDefinition ;
+  skos:definition "A coordinate used in a constructive specification but not exposed at the terminal boundary."@en .
+
+rso:ValueDomainSpecification a owl:Class ; rdfs:label "value domain specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying a value set, including units, time basis or reference frame where relevant."@en .
+
+rso:ModelScopeSpecification a owl:Class ; rdfs:label "model scope specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying boundary, configuration, operating envelope and assumptions."@en .
+
+rso:RelationSpecification a owl:Class ; rdfs:label "relation specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying tuple membership over a coordinate signature by enumeration, constraints or both."@en .
+
+rso:PredictiveRelationSpecification a owl:Class ; rdfs:label "predictive relation specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification ;
+  skos:definition "A relation specifying modeled possibilities under stated assumptions."@en .
+
+rso:ObservedRelationSpecification a owl:Class ; rdfs:label "observed relation specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification ;
+  skos:definition "A relation specifying tuples derived from observations under a declared interpretation."@en .
+
+rso:PrescribedRelationSpecification a owl:Class ; rdfs:label "prescribed relation specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification, cco:ont00000965 ;
+  skos:definition "A relation specifying permitted tuples, without asserting feasibility or observation."@en .
+
+rso:TupleSpecification a owl:Class ; rdfs:label "tuple specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information encoding an assignment of values to the coordinates of a signature."@en .
+
+rso:CoordinateBinding a owl:Class ; rdfs:label "coordinate binding"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "An assignment of one encoded value to one coordinate."@en .
+
+rso:ConstructiveSpecification a owl:Class ; rdfs:label "constructive specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying a procedure for deriving members of a relation."@en .
+
+rso:DecisionRuleSpecification a owl:Class ; rdfs:label "decision rule specification"@en ;
+  rdfs:subClassOf rso:ConstructiveSpecification ;
+  skos:definition "A rule selecting a decision value under stated information and uncertainty assumptions."@en .
+
+rso:CompositionSpecification a owl:Class ; rdfs:label "composition specification"@en ;
+  rdfs:subClassOf rso:ConstructiveSpecification ;
+  skos:definition "A procedure combining operand relations by matching declared shared coordinates and projecting to the external signature."@en .
+
+rso:FeedbackCompositionSpecification a owl:Class ; rdfs:label "feedback composition specification"@en ;
+  rdfs:subClassOf rso:CompositionSpecification ;
+  skos:definition "A composition with feedback, including timing or other conditions needed for a well-defined result."@en .
+
+rso:GoalSpecification a owl:Class ; rdfs:label "goal specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying Mesarovic's performance mapping G, contextual reference mapping T and satisfaction relation R."@en .
+
+rso:AcceptanceCriterion a owl:Class ; rdfs:label "acceptance criterion"@en ;
+  rdfs:subClassOf rso:GoalSpecification, cco:ont00000965 ;
+  skos:definition "A goal used to prescribe acceptance under specified conditions."@en .
+
+rso:PerformanceMapping a owl:Class ; rdfs:label "performance mapping"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Specification of G, mapping a tuple to a performance value."@en .
+
+rso:ReferenceMapping a owl:Class ; rdfs:label "reference mapping"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Specification of T, mapping context to a reference value."@en .
+
+rso:SatisfactionRelationSpecification a owl:Class ; rdfs:label "satisfaction relation specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Specification of R, the accepted pairs of performance and reference values."@en .
+
+rso:TraceRecord a owl:Class ; rdfs:label "trace record"@en ;
+  rdfs:subClassOf cco:ont00000853 ;
+  skos:definition "Descriptive content recording a trajectory or history, not the process itself."@en .
+
+rso:ObservedTrace a owl:Class ; rdfs:label "observed trace"@en ;
+  rdfs:subClassOf rso:TraceRecord ;
+  skos:definition "A trace recording observations of an actual process."@en .
+
+rso:SimulatedTrace a owl:Class ; rdfs:label "simulated trace"@en ;
+  rdfs:subClassOf rso:TraceRecord ;
+  skos:definition "A trace recording simulated behavior, not evidence that the depicted physical process occurred."@en .
+
+rso:AssessmentRecord a owl:Class ; rdfs:label "assessment record"@en ;
+  rdfs:subClassOf cco:ont00000853 ;
+  skos:definition "Descriptive content recording an evaluation against an acceptance criterion."@en .
+
+rso:AssessmentOutcome a owl:Class ; rdfs:label "assessment outcome"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "A controlled code for an assessment result."@en .
+
+rso:GroundingSpecification a owl:Class ; rdfs:label "grounding specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying how selected coordinates are interpreted in terms of physical referents or evidence."@en .
+
+rso:CoordinateGrounding a owl:Class ; rdfs:label "coordinate grounding"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "An interpretation or measurement procedure for a selected coordinate."@en .
+
+rso:GroundedBehaviorOccurrence a owl:Class ; rdfs:label "grounded behavior occurrence"@en ;
+  rdfs:subClassOf bfo:BFO_0000015 ;
+  skos:definition "A physical process realizing a disposition of a material participant. Boundary closure must be checked separately."@en .
+
+rso:BehaviorBoxSpecification a owl:Class ; rdfs:label "behavior box specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification ;
+  skos:definition "A NASA-inspired feasibility relation from ordered contexts to ordered realizations. Order compatibility and specified-output semantics require separate validation."@en .
+
+rso:FeasibilityOrderSpecification a owl:Class ; rdfs:label "feasibility order specification"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying a preorder for contexts or realizations."@en .
+
+
+# Object and datatype properties.
+rso:hasSignature a owl:ObjectProperty ; rdfs:label "has signature"@en ;
+  rdfs:domain rso:RelationalSystemModel ; rdfs:range rso:ModelSignature .
+rso:hasScope a owl:ObjectProperty ; rdfs:label "has scope"@en ;
+  rdfs:domain rso:RelationalSystemModel ; rdfs:range rso:ModelScopeSpecification .
+rso:hasRelation a owl:ObjectProperty ; rdfs:label "has relation"@en ;
+  rdfs:domain rso:RelationalSystemModel ; rdfs:range rso:RelationSpecification .
+rso:relationSignature a owl:ObjectProperty ; rdfs:label "relation signature"@en ;
+  rdfs:domain rso:RelationSpecification ; rdfs:range rso:ModelSignature .
+rso:hasCoordinate a owl:ObjectProperty ; rdfs:label "has coordinate"@en ;
+  rdfs:domain rso:ModelSignature ; rdfs:range rso:CoordinateDefinition .
+rso:hasValueDomain a owl:ObjectProperty ; rdfs:label "has value domain"@en ;
+  rdfs:domain rso:CoordinateDefinition ; rdfs:range rso:ValueDomainSpecification .
+rso:hasMemberTuple a owl:ObjectProperty ; rdfs:label "has member tuple"@en ;
+  rdfs:domain rso:RelationSpecification ; rdfs:range rso:TupleSpecification .
+rso:hasBinding a owl:ObjectProperty ; rdfs:label "has binding"@en ;
+  rdfs:domain rso:TupleSpecification ; rdfs:range rso:CoordinateBinding .
+rso:bindsCoordinate a owl:ObjectProperty ; rdfs:label "binds coordinate"@en ;
+  rdfs:domain rso:CoordinateBinding ; rdfs:range rso:CoordinateDefinition .
+rso:hasConstructiveSpecification a owl:ObjectProperty ; rdfs:label "has constructive specification"@en ;
+  rdfs:domain rso:RelationalSystemModel ; rdfs:range rso:ConstructiveSpecification .
+rso:usesAuxiliaryState a owl:ObjectProperty ; rdfs:label "uses auxiliary state"@en ;
+  rdfs:domain rso:ConstructiveSpecification ; rdfs:range rso:AuxiliaryStateCoordinate .
+rso:hasOperandRelation a owl:ObjectProperty ; rdfs:label "has operand relation"@en ;
+  rdfs:domain rso:CompositionSpecification ; rdfs:range rso:RelationSpecification .
+rso:hasDecisionRule a owl:ObjectProperty ; rdfs:label "has decision rule"@en ;
+  rdfs:domain rso:FeedbackCompositionSpecification ; rdfs:range rso:DecisionRuleSpecification .
+rso:hasPerformanceMapping a owl:ObjectProperty ; rdfs:label "has performance mapping"@en ;
+  rdfs:domain rso:GoalSpecification ; rdfs:range rso:PerformanceMapping .
+rso:hasReferenceMapping a owl:ObjectProperty ; rdfs:label "has reference mapping"@en ;
+  rdfs:domain rso:GoalSpecification ; rdfs:range rso:ReferenceMapping .
+rso:hasSatisfactionRelation a owl:ObjectProperty ; rdfs:label "has satisfaction relation"@en ;
+  rdfs:domain rso:GoalSpecification ; rdfs:range rso:SatisfactionRelationSpecification .
+rso:hasContextDomain a owl:ObjectProperty ; rdfs:label "has context domain"@en ;
+  rdfs:domain rso:GoalSpecification ; rdfs:range rso:ValueDomainSpecification .
+rso:hasPerformanceDomain a owl:ObjectProperty ; rdfs:label "has performance domain"@en ;
+  rdfs:domain rso:GoalSpecification ; rdfs:range rso:ValueDomainSpecification .
+rso:usesCriterion a owl:ObjectProperty ; rdfs:label "uses criterion"@en ;
+  rdfs:domain rso:AssessmentRecord ; rdfs:range rso:AcceptanceCriterion .
+rso:evaluatesModel a owl:ObjectProperty ; rdfs:label "evaluates model"@en ;
+  rdfs:domain rso:AssessmentRecord ; rdfs:range rso:RelationalSystemModel .
+rso:evaluatesTrace a owl:ObjectProperty ; rdfs:label "evaluates trace"@en ;
+  rdfs:domain rso:AssessmentRecord ; rdfs:range rso:TraceRecord .
+rso:hasOutcome a owl:ObjectProperty ; rdfs:label "has outcome"@en ;
+  rdfs:domain rso:AssessmentRecord ; rdfs:range rso:AssessmentOutcome .
+rso:encodesTraceAsTuple a owl:ObjectProperty ; rdfs:label "encodes trace as tuple"@en ;
+  rdfs:domain rso:TraceRecord ; rdfs:range rso:TupleSpecification .
+rso:hasGrounding a owl:ObjectProperty ; rdfs:label "has grounding"@en ;
+  rdfs:domain rso:RelationalSystemModel ; rdfs:range rso:GroundingSpecification .
+rso:hasCoordinateGrounding a owl:ObjectProperty ; rdfs:label "has coordinate grounding"@en ;
+  rdfs:domain rso:GroundingSpecification ; rdfs:range rso:CoordinateGrounding .
+rso:groundsCoordinate a owl:ObjectProperty ; rdfs:label "grounds coordinate"@en ;
+  rdfs:domain rso:CoordinateGrounding ; rdfs:range rso:CoordinateDefinition .
+rso:hasInternalPerformer a owl:ObjectProperty ; rdfs:label "has internal performer"@en ;
+  rdfs:domain rso:ModelScopeSpecification ; rdfs:range bfo:BFO_0000040 .
+rso:groundedOccurrence a owl:ObjectProperty ; rdfs:label "grounded occurrence"@en ;
+  rdfs:domain rso:ObservedTrace ; rdfs:range rso:GroundedBehaviorOccurrence .
+rso:hasContextOrder a owl:ObjectProperty ; rdfs:label "has context order"@en ;
+  rdfs:domain rso:BehaviorBoxSpecification ; rdfs:range rso:FeasibilityOrderSpecification .
+rso:hasRealizationOrder a owl:ObjectProperty ; rdfs:label "has realization order"@en ;
+  rdfs:domain rso:BehaviorBoxSpecification ; rdfs:range rso:FeasibilityOrderSpecification .
+rso:coordinateIndex a owl:DatatypeProperty ; rdfs:label "coordinate index"@en ;
+  rdfs:domain rso:CoordinateDefinition ; rdfs:range xsd:positiveInteger .
+rso:encodedValue a owl:DatatypeProperty ; rdfs:label "encoded value"@en ;
+  rdfs:domain rso:CoordinateBinding ; rdfs:range rdfs:Literal .
+rso:formalExpression a owl:DatatypeProperty ; rdfs:label "formal expression"@en ;
+  rdfs:domain cco:ont00000958 ; rdfs:range xsd:string .
+
+rso:groundedOccurrence rdfs:subPropertyOf cco:ont00001808 .
+rso:hasInternalPerformer rdfs:comment "Scope-relative designation, not physical parthood and not a proof of closed actor membership."@en .
+rso:hasMemberTuple rdfs:comment "Positive membership only. Use separate relation specifications for distinct membership semantics."@en .
+rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an expression language and interpretation before using an evaluator."@en .
+
+# Logical constraints. OWL existential restrictions are not closed-world checks.
+[] a owl:AllDisjointClasses ; owl:members (rso:InputCoordinate rso:OutputCoordinate rso:AuxiliaryStateCoordinate) .
+rso:RelationalSystemModel owl:disjointWith bfo:BFO_0000015, bfo:BFO_0000040 .
+rso:ObservedTrace owl:disjointWith rso:SimulatedTrace .
+[] a owl:AllDisjointClasses ; owl:members (rso:PredictiveRelationSpecification rso:ObservedRelationSpecification rso:PrescribedRelationSpecification) .
+rso:AssessmentOutcome owl:equivalentClass [ a owl:Class ; owl:oneOf (rso:Pass rso:Fail rso:InsufficientEvidence rso:NotApplicable) ] .
+[] a owl:AllDifferent ; owl:distinctMembers (rso:Pass rso:Fail rso:InsufficientEvidence rso:NotApplicable) .
+rso:Pass a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "pass"@en .
+rso:Fail a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "fail"@en .
+rso:InsufficientEvidence a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "insufficient evidence"@en .
+rso:NotApplicable a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "not applicable"@en .
+rso:RelationalSystemModel rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasSignature ; owl:someValuesFrom rso:ModelSignature ],
+  [ a owl:Restriction ; owl:onProperty rso:hasScope ; owl:someValuesFrom rso:ModelScopeSpecification ],
+  [ a owl:Restriction ; owl:onProperty rso:hasRelation ; owl:someValuesFrom rso:RelationSpecification ] .
+rso:RelationSpecification rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:relationSignature ; owl:someValuesFrom rso:ModelSignature ] .
+rso:ModelSignature rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:CoordinateDefinition ] .
+rso:CoordinateDefinition rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasValueDomain ; owl:someValuesFrom rso:ValueDomainSpecification ] .
+rso:TupleSpecification rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasBinding ; owl:someValuesFrom rso:CoordinateBinding ] .
+rso:CoordinateBinding rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:bindsCoordinate ; owl:someValuesFrom rso:CoordinateDefinition ] .
+rso:GoalSpecification rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasPerformanceMapping ; owl:someValuesFrom rso:PerformanceMapping ],
+  [ a owl:Restriction ; owl:onProperty rso:hasReferenceMapping ; owl:someValuesFrom rso:ReferenceMapping ],
+  [ a owl:Restriction ; owl:onProperty rso:hasSatisfactionRelation ; owl:someValuesFrom rso:SatisfactionRelationSpecification ],
+  [ a owl:Restriction ; owl:onProperty rso:hasContextDomain ; owl:someValuesFrom rso:ValueDomainSpecification ],
+  [ a owl:Restriction ; owl:onProperty rso:hasPerformanceDomain ; owl:someValuesFrom rso:ValueDomainSpecification ] .
+rso:AssessmentRecord rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:usesCriterion ; owl:someValuesFrom rso:AcceptanceCriterion ],
+  [ a owl:Restriction ; owl:onProperty rso:hasOutcome ; owl:someValuesFrom rso:AssessmentOutcome ] .
+rso:BehaviorBoxSpecification rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasContextOrder ; owl:someValuesFrom rso:FeasibilityOrderSpecification ],
+  [ a owl:Restriction ; owl:onProperty rso:hasRealizationOrder ; owl:someValuesFrom rso:FeasibilityOrderSpecification ] .
+
+rso:TerminalSystemModel rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasSignature ; owl:allValuesFrom
+    [ a owl:Class ; owl:intersectionOf (rso:ModelSignature
+      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:InputCoordinate ]
+      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:OutputCoordinate ]
+      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:allValuesFrom
+        [ a owl:Class ; owl:unionOf (rso:InputCoordinate rso:OutputCoordinate) ] ]) ] ] .
+rso:GroundedBehaviorOccurrence rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty bfo:BFO_0000055 ; owl:someValuesFrom bfo:BFO_0000016 ],
+  [ a owl:Restriction ; owl:onProperty bfo:BFO_0000057 ; owl:someValuesFrom bfo:BFO_0000040 ] .
+
+# Hypothetical example. Neither timings nor evidence are project data.
+ex:DoorModel a rso:TerminalSystemModel ; rso:hasSignature ex:Signature ;
+  rso:hasScope ex:Scope ; rso:hasRelation ex:Predicted, ex:Observed ; rso:hasGrounding ex:Grounding .
+ex:Scope a rso:ModelScopeSpecification ; rso:hasInternalPerformer ex:Controller, ex:Sensor, ex:Drive ;
+  rdfs:comment "One enabled closing scenario. Train-level close request is external. This projection includes only runs with measurable reversal onset."@en .
+ex:Signature a rso:ModelSignature ; rso:hasCoordinate ex:Condition, ex:Elapsed .
+ex:Condition a rso:InputCoordinate ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:Conditions .
+ex:Elapsed a rso:OutputCoordinate ; rso:coordinateIndex "2"^^xsd:positiveInteger ; rso:hasValueDomain ex:Seconds .
+ex:Conditions a rso:ValueDomainSpecification ; rso:formalExpression "{enabled_close_with_obstruction}" .
+ex:Seconds a rso:ValueDomainSpecification ; rdfs:comment "Nonnegative decimal elapsed time in seconds."@en .
+ex:Predicted a rso:PredictiveRelationSpecification ; rso:relationSignature ex:Signature ; rso:hasMemberTuple ex:LateTuple .
+ex:Observed a rso:ObservedRelationSpecification ; rso:relationSignature ex:Signature ; rso:hasMemberTuple ex:LateTuple .
+ex:LateTuple a rso:TupleSpecification ; rso:hasBinding
+  [ a rso:CoordinateBinding ; rso:bindsCoordinate ex:Condition ; rso:encodedValue "enabled_close_with_obstruction" ],
+  [ a rso:CoordinateBinding ; rso:bindsCoordinate ex:Elapsed ; rso:encodedValue 1.2 ] .
+ex:Grounding a rso:GroundingSpecification ; rso:hasCoordinateGrounding ex:TimingGrounding .
+ex:TimingGrounding a rso:CoordinateGrounding ; rso:groundsCoordinate ex:Elapsed ;
+  rdfs:comment "Time from physical obstruction onset to first actual reversal motion, using synchronized observations."@en .
+ex:Controller a cco:ont00000995 .
+ex:Sensor a cco:ont00000995 .
+ex:Drive a cco:ont00000995 .
+ex:ReverseFunction a cco:ont00000323 ; bfo:BFO_0000197 ex:Drive .
+ex:Reversal a rso:GroundedBehaviorOccurrence ; bfo:BFO_0000055 ex:ReverseFunction ; bfo:BFO_0000057 ex:Drive .
+ex:Trace a rso:ObservedTrace ; rso:groundedOccurrence ex:Reversal ; rso:encodesTraceAsTuple ex:LateTuple .
+ex:Criterion a rso:AcceptanceCriterion ; rso:hasContextDomain ex:Conditions ; rso:hasPerformanceDomain ex:Seconds ;
+  rso:hasPerformanceMapping ex:G ; rso:hasReferenceMapping ex:T ; rso:hasSatisfactionRelation ex:R .
+ex:G a rso:PerformanceMapping ; rso:formalExpression "G(tuple) = tuple.elapsed" .
+ex:T a rso:ReferenceMapping ; rso:formalExpression "T(enabled_close_with_obstruction) = 1.0 s (fictional)" .
+ex:R a rso:SatisfactionRelationSpecification ; rso:formalExpression "R(g,t) iff g <= t" .
+ex:LateAssessment a rso:AssessmentRecord ; rso:evaluatesTrace ex:Trace ; rso:usesCriterion ex:Criterion ; rso:hasOutcome rso:Fail ;
+  rdfs:comment "Illustrative trace-level outcome: 1.2 s exceeds the fictional 1.0 s threshold. No model-wide acceptance claim is made."@en .

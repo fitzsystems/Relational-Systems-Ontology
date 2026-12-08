@@ -1,0 +1,211 @@
+# RSO architecture extension, draft 0.1.0
+# Resolve https://example.org/rso to relational-systems-ontology.ttl locally.
+# Run SHACL on the authored graph, not on OWL-generated anonymous fillers.
+# The relational evaluator is separate and is not implemented by this file.
+@prefix a: <https://example.org/rso/architecture#> .
+@prefix rso: <https://example.org/rso#> .
+@prefix cco: <https://www.commoncoreontologies.org/> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/rso/architecture> a owl:Ontology ;
+  owl:versionIRI <https://example.org/rso/architecture/0.1.0> ;
+  owl:imports <https://example.org/rso> ;
+  rdfs:label "RSO architecture extension"@en ;
+  rdfs:comment "SAO-inspired architecture vocabulary, not an import of SAO. Architecture specifications do not assert physical implementation or occurrence. SHACL checks authored structure; transfer equivalence, semantic preservation and behavior require external evaluation."@en .
+
+a:ArchitectureDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "architecture definition"@en ; skos:definition "Information specifying an architecture and its scoped component usages, endpoints, connections and exchanges."@en .
+
+a:ComponentDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "component definition"@en ; skos:definition "Reusable design information for a component, including a subsystem or software component."@en .
+
+a:ComponentUsage a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "component usage"@en ; skos:definition "A distinct design use of a component definition within an architecture, not an installed individual."@en .
+
+a:EndpointDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "endpoint definition"@en ; skos:definition "A design interaction point scoped to one component usage."@en .
+
+a:BoundaryEndpointDefinition a owl:Class ; rdfs:subClassOf a:EndpointDefinition ; rdfs:label "boundary endpoint definition"@en ; skos:definition "An endpoint exposed by a subsystem usage to its containing architecture."@en .
+
+a:InterfaceContract a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "interface contract"@en ; skos:definition "Information specifying permitted exchanges, roles and constraints at endpoints."@en .
+
+a:ConnectionDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "connection definition"@en ; skos:definition "A design connection joining at least two distinct endpoints in one architecture scope."@en .
+
+a:ExchangeDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "exchange definition"@en ; skos:definition "An intended exchange on a connection, with separate transferred-subject and transfer-mode descriptions."@en .
+
+a:TransferredSubjectDescription a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "transferred subject description"@en ; skos:definition "Information specifying what is transferred, not the transferred entity itself."@en .
+
+a:TransferModeDescription a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "transfer mode description"@en ; skos:definition "Information specifying how transfer occurs, for example by discrete message or continuous delivery."@en .
+
+a:ExchangeParticipation a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "exchange participation"@en ; skos:definition "Assignment of an endpoint and a role in one exchange."@en .
+
+a:ExchangeRole a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "exchange role"@en ; skos:definition "A design role code such as producer, consumer or neutral participant, not a BFO role borne by a physical entity."@en .
+
+a:EndpointDelegation a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "endpoint delegation"@en ; skos:definition "Exposure of an internal endpoint at a subsystem boundary without changing the exposed exchange semantics."@en .
+
+a:ExchangeCoordinateBinding a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "exchange coordinate binding"@en ; skos:definition "Explicit interpretation linking one exchange participation to a coordinate of a specified operand relation."@en .
+
+a:ExchangeUseInComposition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "exchange use in composition"@en ; skos:definition "Use of an exchange in a particular composition, with bindings and one explicit transfer choice."@en .
+
+a:IdentityTransferAssumption a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "identity transfer assumption"@en ; skos:definition "An explicit assumption that the bound representations are preserved for this composition, including the relevant time basis."@en .
+
+a:TransferRelationSpecification a owl:Class ; rdfs:subClassOf rso:RelationSpecification ; rdfs:label "transfer relation specification"@en ; skos:definition "A relation describing how bound exchange representations correspond, including relevant transformations or transport effects."@en .
+
+a:ArchitectureDefinition owl:disjointWith bfo:BFO_0000040, bfo:BFO_0000015, rso:RelationalSystemModel .
+a:IdentityTransferAssumption owl:disjointWith a:TransferRelationSpecification .
+a:Producer a a:ExchangeRole .
+a:Consumer a a:ExchangeRole .
+a:NeutralParticipant a a:ExchangeRole .
+a:inArchitecture a owl:ObjectProperty ; rdfs:domain a:ComponentUsage ; rdfs:range a:ArchitectureDefinition .
+a:usesDefinition a owl:ObjectProperty ; rdfs:domain a:ComponentUsage ; rdfs:range a:ComponentDefinition .
+a:internalArchitecture a owl:ObjectProperty ; rdfs:domain a:ComponentUsage ; rdfs:range a:ArchitectureDefinition .
+a:endpointOf a owl:ObjectProperty ; rdfs:domain a:EndpointDefinition ; rdfs:range a:ComponentUsage .
+a:hasContract a owl:ObjectProperty ; rdfs:domain a:EndpointDefinition ; rdfs:range a:InterfaceContract .
+a:permitsRole a owl:ObjectProperty ; rdfs:domain a:InterfaceContract ; rdfs:range a:ExchangeRole .
+a:connectionScope a owl:ObjectProperty ; rdfs:domain a:ConnectionDefinition ; rdfs:range a:ArchitectureDefinition .
+a:joinsEndpoint a owl:ObjectProperty ; rdfs:domain a:ConnectionDefinition ; rdfs:range a:EndpointDefinition .
+a:onConnection a owl:ObjectProperty ; rdfs:domain a:ExchangeDefinition ; rdfs:range a:ConnectionDefinition .
+a:transferredSubject a owl:ObjectProperty ; rdfs:domain a:ExchangeDefinition ; rdfs:range a:TransferredSubjectDescription .
+a:transferMode a owl:ObjectProperty ; rdfs:domain a:ExchangeDefinition ; rdfs:range a:TransferModeDescription .
+a:hasParticipation a owl:ObjectProperty ; rdfs:domain a:ExchangeDefinition ; rdfs:range a:ExchangeParticipation .
+a:participatingEndpoint a owl:ObjectProperty ; rdfs:domain a:ExchangeParticipation ; rdfs:range a:EndpointDefinition .
+a:assignedRole a owl:ObjectProperty ; rdfs:domain a:ExchangeParticipation ; rdfs:range a:ExchangeRole .
+a:exposedEndpoint a owl:ObjectProperty ; rdfs:domain a:EndpointDelegation ; rdfs:range a:BoundaryEndpointDefinition .
+a:internalEndpoint a owl:ObjectProperty ; rdfs:domain a:EndpointDelegation ; rdfs:range a:EndpointDefinition .
+a:compositionExchangeUse a owl:ObjectProperty ; rdfs:domain rso:CompositionSpecification ; rdfs:range a:ExchangeUseInComposition .
+a:usesExchange a owl:ObjectProperty ; rdfs:domain a:ExchangeUseInComposition ; rdfs:range a:ExchangeDefinition .
+a:hasExchangeBinding a owl:ObjectProperty ; rdfs:domain a:ExchangeUseInComposition ; rdfs:range a:ExchangeCoordinateBinding .
+a:bindsParticipation a owl:ObjectProperty ; rdfs:domain a:ExchangeCoordinateBinding ; rdfs:range a:ExchangeParticipation .
+a:bindsOperandRelation a owl:ObjectProperty ; rdfs:domain a:ExchangeCoordinateBinding ; rdfs:range rso:RelationSpecification .
+a:bindsModelCoordinate a owl:ObjectProperty ; rdfs:domain a:ExchangeCoordinateBinding ; rdfs:range rso:CoordinateDefinition .
+a:identityTransfer a owl:ObjectProperty ; rdfs:domain a:ExchangeUseInComposition ; rdfs:range a:IdentityTransferAssumption .
+a:transferRelation a owl:ObjectProperty ; rdfs:domain a:ExchangeUseInComposition ; rdfs:range a:TransferRelationSpecification .
+a:hasBehaviorModel a owl:ObjectProperty ; rdfs:domain a:ArchitectureDefinition ; rdfs:range rso:RelationalSystemModel .
+
+a:bindingInterpretation a owl:DatatypeProperty ; rdfs:domain a:ExchangeCoordinateBinding ; rdfs:range xsd:string .
+a:describesRealizedConfiguration a owl:ObjectProperty ; rdfs:subPropertyOf cco:ont00001808 ;
+  rdfs:domain a:ArchitectureDefinition ; rdfs:range bfo:BFO_0000040 ;
+  rdfs:comment "Optional link to an actual material configuration described by the architecture. Does not assert conformance or BFO realization."@en .
+
+a:ComponentUsageShape a sh:NodeShape ;
+  sh:targetClass a:ComponentUsage ;
+  sh:property [ sh:path a:inArchitecture ; sh:class a:ArchitectureDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:usesDefinition ; sh:class a:ComponentDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:internalArchitecture ; sh:class a:ArchitectureDefinition ; sh:minCount 0 ; sh:maxCount 1 ] .
+
+a:EndpointDefinitionShape a sh:NodeShape ;
+  sh:targetClass a:EndpointDefinition ;
+  sh:property [ sh:path a:endpointOf ; sh:class a:ComponentUsage ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:hasContract ; sh:class a:InterfaceContract ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+a:BoundaryEndpointDefinitionShape a sh:NodeShape ;
+  sh:targetClass a:BoundaryEndpointDefinition ;
+  sh:property [ sh:path a:endpointOf ; sh:class a:ComponentUsage ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:hasContract ; sh:class a:InterfaceContract ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+a:ConnectionDefinitionShape a sh:NodeShape ;
+  sh:targetClass a:ConnectionDefinition ;
+  sh:property [ sh:path a:connectionScope ; sh:class a:ArchitectureDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:joinsEndpoint ; sh:class a:EndpointDefinition ; sh:minCount 2 ] ;
+  sh:sparql [ sh:message "Each endpoint must belong to a usage in the connection scope; a subsystem usage must expose a boundary endpoint." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { $this a:connectionScope ?scope ; a:joinsEndpoint ?e .
+FILTER NOT EXISTS { ?e a:endpointOf/a:inArchitecture ?scope . }
+} UNION {
+$this a:joinsEndpoint ?e . ?e a:endpointOf/a:internalArchitecture ?inner .
+FILTER NOT EXISTS { ?e a:BoundaryEndpointDefinition . } } }
+""" ] .
+
+a:ExchangeDefinitionShape a sh:NodeShape ;
+  sh:targetClass a:ExchangeDefinition ;
+  sh:property [ sh:path a:onConnection ; sh:class a:ConnectionDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:transferredSubject ; sh:class a:TransferredSubjectDescription ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:transferMode ; sh:class a:TransferModeDescription ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:hasParticipation ; sh:class a:ExchangeParticipation ; sh:minCount 2 ] ;
+  sh:sparql [ sh:message "Every participant must use an endpoint joined by the exchange connection." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { $this a:onConnection ?c ; a:hasParticipation/a:participatingEndpoint ?e .
+FILTER NOT EXISTS { ?c a:joinsEndpoint ?e . } } }
+""" ] ;
+  sh:sparql [ sh:message "An exchange must involve at least two distinct endpoint nodes." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { FILTER NOT EXISTS { $this a:hasParticipation/a:participatingEndpoint ?e1, ?e2 . FILTER (?e1 != ?e2) } } }
+""" ] .
+
+a:ExchangeParticipationShape a sh:NodeShape ;
+  sh:targetClass a:ExchangeParticipation ;
+  sh:property [ sh:path a:participatingEndpoint ; sh:class a:EndpointDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:assignedRole ; sh:class a:ExchangeRole ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:sparql [ sh:message "The endpoint contract must explicitly permit the assigned role." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { $this a:participatingEndpoint ?e ; a:assignedRole ?role .
+FILTER NOT EXISTS { ?e a:hasContract/a:permitsRole ?role . } } }
+""" ] ;
+  sh:sparql [ sh:message "A participation must belong to exactly one exchange." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { FILTER NOT EXISTS { ?ex a:hasParticipation $this . }
+} UNION {
+?ex1 a:hasParticipation $this . ?ex2 a:hasParticipation $this . FILTER (?ex1 != ?ex2) } }
+""" ] .
+
+a:EndpointDelegationShape a sh:NodeShape ;
+  sh:targetClass a:EndpointDelegation ;
+  sh:property [ sh:path a:exposedEndpoint ; sh:class a:BoundaryEndpointDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:internalEndpoint ; sh:class a:EndpointDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:sparql [ sh:message "The target must be an endpoint of a usage inside the exposed endpoint subsystem architecture, not the exposed endpoint itself." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { $this a:exposedEndpoint ?outer ; a:internalEndpoint ?inner .
+FILTER (?outer = ?inner || NOT EXISTS { ?outer a:endpointOf/a:internalArchitecture ?scope . ?inner a:endpointOf/a:inArchitecture ?scope . }) } }
+""" ] .
+
+a:ExchangeUseInCompositionShape a sh:NodeShape ;
+  sh:targetClass a:ExchangeUseInComposition ;
+  sh:targetObjectsOf a:compositionExchangeUse ;
+  sh:property [ sh:path a:usesExchange ; sh:class a:ExchangeDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:hasExchangeBinding ; sh:class a:ExchangeCoordinateBinding ; sh:minCount 2 ] ;
+  sh:xone (
+    [ sh:property [ sh:path a:identityTransfer ; sh:class a:IdentityTransferAssumption ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path a:transferRelation ; sh:maxCount 0 ] ]
+    [ sh:property [ sh:path a:transferRelation ; sh:class a:TransferRelationSpecification ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path a:identityTransfer ; sh:maxCount 0 ] ]
+  ) ;
+  sh:sparql [ sh:message "Every participation in the exchange must have an explicit binding, and each binding must belong to that exchange." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { $this a:usesExchange/a:hasParticipation ?part .
+FILTER NOT EXISTS { $this a:hasExchangeBinding/a:bindsParticipation ?part . }
+} UNION {
+$this a:hasExchangeBinding/a:bindsParticipation ?part .
+FILTER NOT EXISTS { $this a:usesExchange/a:hasParticipation ?part . } } }
+""" ] ;
+  sh:sparql [ sh:message "Each bound relation must be an operand of the composition using this exchange." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { ?composition a:compositionExchangeUse $this .
+$this a:hasExchangeBinding/a:bindsOperandRelation ?operand .
+FILTER NOT EXISTS { ?composition rso:hasOperandRelation ?operand . } } }
+""" ] .
+
+a:ExchangeCoordinateBindingShape a sh:NodeShape ;
+  sh:targetClass a:ExchangeCoordinateBinding ;
+  sh:property [ sh:path a:bindsParticipation ; sh:class a:ExchangeParticipation ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:bindsOperandRelation ; sh:class rso:RelationSpecification ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:bindsModelCoordinate ; sh:class rso:CoordinateDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:bindingInterpretation ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:sparql [ sh:message "The coordinate must be declared in the bound operand relation signature." ; sh:select """
+PREFIX a: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { { $this a:bindsOperandRelation ?rel ; a:bindsModelCoordinate ?coord .
+FILTER NOT EXISTS { ?rel rso:relationSignature/rso:hasCoordinate ?coord . } } }
+""" ] .
+
+# Endpoint nodes are counted as distinct RDF terms by SHACL. If an identity
+# policy allows owl:sameAs aliases, normalize aliases before validation.
+# Delegation scope is checked above. The evaluator or a domain-specific
+# validator must check that the delegated endpoint preserves the contract.
+# Architecture-only exchanges have no transfer or coordinate requirements.
