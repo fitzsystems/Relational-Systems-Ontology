@@ -1,0 +1,39 @@
+// Illustrative design, not an installed configuration or rail requirement.
+component def DoorController;
+component def ObstructionSensor;
+component def DoorDrive;
+component def DoorLeaf;
+contract DoorBus permits producer, consumer;
+architecture Door {
+  part controller : DoorController;
+  part sensor : ObstructionSensor;
+  part drive : DoorDrive;
+  part leaf : DoorLeaf;
+  endpoint controller.bus : DoorBus;
+  endpoint sensor.bus : DoorBus;
+  endpoint drive.bus : DoorBus;
+  connect localBus (controller.bus, sensor.bus, drive.bus);
+  exchange reversal on localBus {
+    subject "Reversal command";
+    mode "Discrete message";
+    participate commandSource : controller.bus as producer;
+    participate commandTarget : drive.bus as consumer;
+  }
+  exchange obstruction on localBus {
+    subject "Obstruction feedback";
+    mode "Discrete message";
+    participate reportSource : sensor.bus as producer;
+    participate reportTarget : controller.bus as consumer;
+  }
+}
+
+// @stpa view Door
+// @stpa role controller controller
+// @stpa role sensor sensor
+// @stpa role actuator drive
+// @stpa role controlled-process leaf
+// @stpa control reversal commandSource -> commandTarget
+// @stpa feedback obstruction reportSource -> reportTarget
+// @stpa estimate controller "Controller estimate: doorway clear"
+// @stpa process-state leaf "Modeled process state: obstruction present"
+// @stpa end
