@@ -1,7 +1,15 @@
-# RSO architecture extension, draft 0.1.0
-# Resolve https://example.org/rso to relational-systems-ontology.ttl locally.
-# Run SHACL on the authored graph, not on OWL-generated anonymous fillers.
+# RSO architecture and optional STPA control-structure view, draft 0.2.0.
+# Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
+# Replaces model/rso-arch-ext.ttl and model/rso-stpa-view.ttl.
+# Resolve https://example.org/rso/architecture to this file locally.
+# Resolve https://example.org/rso to model/rso-core.ttl locally.
+# Migrate imports of https://example.org/rso/stpa to https://example.org/rso/architecture.
+# The architecture and STPA vocabulary IRIs are unchanged.
+# Run SHACL on the authored graph with schema declarations available,
+# not on OWL-generated anonymous fillers. Use this file as the shapes graph.
+# STPA shapes target STPA instances; no STPA view is required for architecture-only models.
 # The relational evaluator is separate and is not implemented by this file.
+
 @prefix a: <https://example.org/rso/architecture#> .
 @prefix rso: <https://example.org/rso#> .
 @prefix cco: <https://www.commoncoreontologies.org/> .
@@ -11,13 +19,20 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix stpa: <https://example.org/rso/stpa#> .
+@prefix arch: <https://example.org/rso/architecture#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://example.org/rso/architecture> a owl:Ontology ;
-  owl:versionIRI <https://example.org/rso/architecture/0.1.0> ;
+  owl:versionIRI <https://example.org/rso/architecture/0.2.0> ;
+  owl:versionInfo "0.2.0 draft" ;
   owl:imports <https://example.org/rso> ;
-  rdfs:label "RSO architecture extension"@en ;
-  rdfs:comment "SAO-inspired architecture vocabulary, not an import of SAO. Architecture specifications do not assert physical implementation or occurrence. SHACL checks authored structure; transfer equivalence, semantic preservation and behavior require external evaluation."@en .
+  rdfs:label "RSO architecture and STPA control-structure view"@en ;
+  dcterms:source "Leveson and Thomas, STPA Handbook, MIT-STAMP-001 (2018), chapter 2, step 2" ;
+  rdfs:comment "SAO-inspired architecture vocabulary, not an import of SAO. Architecture specifications do not assert physical implementation or occurrence. SHACL checks authored structure; transfer equivalence, semantic preservation and behavior require external evaluation."@en,
+    "Design and analysis content only. Reuses architecture usages and exchange participations without asserting installed hardware, physical processes, executed transfers, safety, or completeness of an STPA analysis. Run SHACL on the authored graph with subclass declarations available."@en .
 
+# Architecture vocabulary and SHACL shapes
 a:ArchitectureDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "architecture definition"@en ; skos:definition "Information specifying an architecture and its scoped component usages, endpoints, connections and exchanges."@en .
 
 a:ComponentDefinition a owl:Class ; rdfs:subClassOf cco:ont00000958 ; rdfs:label "component definition"@en ; skos:definition "Reusable design information for a component, including a subsystem or software component."@en .
@@ -209,3 +224,131 @@ FILTER NOT EXISTS { ?rel rso:relationSignature/rso:hasCoordinate ?coord . } } }
 # Delegation scope is checked above. The evaluator or a domain-specific
 # validator must check that the delegated endpoint preserves the contract.
 # Architecture-only exchanges have no transfer or coordinate requirements.
+
+# Optional STPA vocabulary and SHACL shapes
+stpa:ControlStructureView a owl:Class ; rdfs:subClassOf cco:ont00000958 ; skos:definition "An analysis view selecting architecture scopes, control roles and loops for a stated purpose."@en .
+stpa:ControlRoleAssignment a owl:Class ; rdfs:subClassOf cco:ont00000958 ; skos:definition "A role in a control view played by a component usage in the design. This is not a BFO role inhering in an installed individual."@en .
+stpa:ControllerAssignment a owl:Class ; rdfs:subClassOf stpa:ControlRoleAssignment ; skos:definition "A design assignment identifying a human, software, hardware or organizational controller."@en .
+stpa:ControlledProcessAssignment a owl:Class ; rdfs:subClassOf stpa:ControlRoleAssignment ; skos:definition "A design assignment identifying the usage associated with the process under control. The usage is not itself a process occurrence."@en .
+stpa:SensorAssignment a owl:Class ; rdfs:subClassOf stpa:ControlRoleAssignment ; skos:definition "A design assignment identifying a usage that supplies feedback about a controlled process."@en .
+stpa:ActuatorAssignment a owl:Class ; rdfs:subClassOf stpa:ControlRoleAssignment ; skos:definition "A design assignment identifying a usage that implements a control command or influences a controlled process."@en .
+stpa:ControlLoopSpecification a owl:Class ; rdfs:subClassOf cco:ont00000958 ; skos:definition "A specification linking a controller, a controlled process, and the relevant control-action and feedback paths. Missing feedback can be explicitly recorded."@en .
+stpa:ControlPathSegment a owl:Class ; rdfs:subClassOf cco:ont00000958 ; skos:definition "A directed analytical interpretation of two named participations on one existing architecture exchange. It does not assert transport or an occurrence."@en .
+stpa:ControlActionPath a owl:Class ; rdfs:subClassOf stpa:ControlPathSegment ; skos:definition "A segment conveying a control action or command along a control path."@en .
+stpa:FeedbackPath a owl:Class ; rdfs:subClassOf stpa:ControlPathSegment ; skos:definition "A segment conveying information about the controlled process or its execution toward a controller."@en .
+stpa:ControllerProcessModel a owl:Class ; rdfs:subClassOf cco:ont00000958 ; skos:definition "A specification of the controller's representation of relevant process state, not the actual state or an assertion about a person's thoughts."@en .
+stpa:ProcessStateCorrespondence a owl:Class ; rdfs:subClassOf cco:ont00000958 ; skos:definition "An analytical pairing of a controller-estimate coordinate and a distinct coordinate representing the process state; no equality is asserted."@en .
+stpa:ControlActionPath owl:disjointWith stpa:FeedbackPath .
+
+stpa:coversArchitecture a owl:ObjectProperty ; rdfs:domain stpa:ControlStructureView ; rdfs:range arch:ArchitectureDefinition .
+stpa:hasRoleAssignment a owl:ObjectProperty ; rdfs:domain stpa:ControlStructureView ; rdfs:range stpa:ControlRoleAssignment .
+stpa:hasLoop a owl:ObjectProperty ; rdfs:domain stpa:ControlStructureView ; rdfs:range stpa:ControlLoopSpecification .
+stpa:assignedUsage a owl:ObjectProperty ; rdfs:domain stpa:ControlRoleAssignment ; rdfs:range arch:ComponentUsage .
+stpa:controller a owl:ObjectProperty ; rdfs:domain stpa:ControlLoopSpecification ; rdfs:range stpa:ControllerAssignment .
+stpa:controlledProcess a owl:ObjectProperty ; rdfs:domain stpa:ControlLoopSpecification ; rdfs:range stpa:ControlledProcessAssignment .
+stpa:controlSegment a owl:ObjectProperty ; rdfs:domain stpa:ControlLoopSpecification ; rdfs:range stpa:ControlActionPath .
+stpa:feedbackSegment a owl:ObjectProperty ; rdfs:domain stpa:ControlLoopSpecification ; rdfs:range stpa:FeedbackPath .
+stpa:usesExchange a owl:ObjectProperty ; rdfs:domain stpa:ControlPathSegment ; rdfs:range arch:ExchangeDefinition .
+stpa:sourceParticipation a owl:ObjectProperty ; rdfs:domain stpa:ControlPathSegment ; rdfs:range arch:ExchangeParticipation .
+stpa:targetParticipation a owl:ObjectProperty ; rdfs:domain stpa:ControlPathSegment ; rdfs:range arch:ExchangeParticipation .
+stpa:processModel a owl:ObjectProperty ; rdfs:domain stpa:ControllerAssignment ; rdfs:range stpa:ControllerProcessModel .
+stpa:hasStateCorrespondence a owl:ObjectProperty ; rdfs:domain stpa:ControllerProcessModel ; rdfs:range stpa:ProcessStateCorrespondence .
+stpa:estimateRelation a owl:ObjectProperty ; rdfs:domain stpa:ProcessStateCorrespondence ; rdfs:range rso:RelationSpecification .
+stpa:estimateCoordinate a owl:ObjectProperty ; rdfs:domain stpa:ProcessStateCorrespondence ; rdfs:range rso:CoordinateDefinition .
+stpa:processStateRelation a owl:ObjectProperty ; rdfs:domain stpa:ProcessStateCorrespondence ; rdfs:range rso:RelationSpecification .
+stpa:processStateCoordinate a owl:ObjectProperty ; rdfs:domain stpa:ProcessStateCorrespondence ; rdfs:range rso:CoordinateDefinition .
+stpa:controlDecisionRule a owl:ObjectProperty ; rdfs:domain stpa:ControllerAssignment ; rdfs:range rso:DecisionRuleSpecification .
+stpa:controlledBehavior a owl:ObjectProperty ; rdfs:domain stpa:ControlledProcessAssignment ; rdfs:range rso:RelationSpecification .
+stpa:parentController a owl:ObjectProperty ; rdfs:domain stpa:ControllerAssignment ; rdfs:range stpa:ControllerAssignment .
+stpa:feedbackGap a owl:DatatypeProperty ; rdfs:domain stpa:ControlLoopSpecification ; rdfs:range rdfs:Literal ;
+  rdfs:comment "An explicit description of missing or intentionally unmodeled feedback. Absence of a feedback triple is not evidence that feedback is absent."@en .
+stpa:controlResponsibility a owl:DatatypeProperty ; rdfs:domain stpa:ControllerAssignment ; rdfs:range rdfs:Literal .
+stpa:analysisPurpose a owl:DatatypeProperty ; rdfs:domain stpa:ControlStructureView ; rdfs:range rdfs:Literal .
+
+stpa:ControlStructureViewShape a sh:NodeShape ;
+  sh:targetClass stpa:ControlStructureView ;
+  sh:property [ sh:path stpa:coversArchitecture ; sh:class arch:ArchitectureDefinition ; sh:minCount 1 ] ;
+  sh:property [ sh:path stpa:hasRoleAssignment ; sh:class stpa:ControlRoleAssignment ; sh:minCount 2 ] ;
+  sh:property [ sh:path stpa:hasLoop ; sh:class stpa:ControlLoopSpecification ; sh:minCount 1 ] ;
+  sh:sparql [ sh:message "Each role assignment must refer to a usage in a covered architecture." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:hasRoleAssignment/stpa:assignedUsage ?usage . FILTER NOT EXISTS { $this stpa:coversArchitecture ?a . ?usage arch:inArchitecture ?a . } }
+""" ] ;
+  sh:sparql [ sh:message "Each loop controller and controlled process must be assigned in this view." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:hasLoop/(stpa:controller|stpa:controlledProcess) ?role . FILTER NOT EXISTS { $this stpa:hasRoleAssignment ?role . } }
+""" ] ;
+  sh:sparql [ sh:message "Each loop segment must use an exchange in a covered architecture." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:hasLoop/(stpa:controlSegment|stpa:feedbackSegment)/stpa:usesExchange ?ex . FILTER NOT EXISTS { $this stpa:coversArchitecture ?a . ?ex arch:onConnection/arch:connectionScope ?a . } }
+""" ] ;
+  sh:sparql [ sh:message "Every segment endpoint must be on a usage with a role assignment in this view." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:hasLoop/(stpa:controlSegment|stpa:feedbackSegment)/(stpa:sourceParticipation|stpa:targetParticipation)/arch:participatingEndpoint/arch:endpointOf ?u . FILTER NOT EXISTS { $this stpa:hasRoleAssignment/stpa:assignedUsage ?u . } }
+""" ] .
+
+stpa:ControlRoleAssignmentShape a sh:NodeShape ;
+  sh:targetClass stpa:ControlRoleAssignment ;
+  sh:property [ sh:path stpa:assignedUsage ; sh:class arch:ComponentUsage ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+stpa:ControlLoopSpecificationShape a sh:NodeShape ;
+  sh:targetClass stpa:ControlLoopSpecification ;
+  sh:property [ sh:path stpa:controller ; sh:class stpa:ControllerAssignment ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:controlledProcess ; sh:class stpa:ControlledProcessAssignment ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:controlSegment ; sh:class stpa:ControlActionPath ; sh:minCount 1 ] ;
+  sh:property [ sh:path stpa:feedbackSegment ; sh:class stpa:FeedbackPath ; sh:minCount 0 ] ;
+  sh:sparql [ sh:message "Record at least one feedback segment or an explicit feedback gap." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { FILTER NOT EXISTS { $this stpa:feedbackSegment ?f . } FILTER NOT EXISTS { $this stpa:feedbackGap ?g . FILTER(STRLEN(STR(?g)) > 0) } }
+""" ] ;
+  sh:sparql [ sh:message "At least one control segment must originate at the controller usage." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { FILTER NOT EXISTS { $this stpa:controller/stpa:assignedUsage ?u ; stpa:controlSegment/stpa:sourceParticipation/arch:participatingEndpoint/arch:endpointOf ?u . } }
+""" ] ;
+  sh:sparql [ sh:message "If feedback segments are modeled, at least one must reach the controller usage." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:feedbackSegment ?f . FILTER NOT EXISTS { $this stpa:controller/stpa:assignedUsage ?u ; stpa:feedbackSegment/stpa:targetParticipation/arch:participatingEndpoint/arch:endpointOf ?u . } }
+""" ] .
+
+stpa:ControlPathSegmentShape a sh:NodeShape ;
+  sh:targetClass stpa:ControlPathSegment ;
+  sh:property [ sh:path stpa:usesExchange ; sh:class arch:ExchangeDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:sourceParticipation ; sh:class arch:ExchangeParticipation ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:targetParticipation ; sh:class arch:ExchangeParticipation ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:sparql [ sh:message "Use distinct producer and consumer participations on the same exchange, at distinct endpoints." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:usesExchange ?ex ; stpa:sourceParticipation ?src ; stpa:targetParticipation ?dst . FILTER NOT EXISTS { ?ex arch:hasParticipation ?src, ?dst . ?src arch:assignedRole arch:Producer ; arch:participatingEndpoint ?a . ?dst arch:assignedRole arch:Consumer ; arch:participatingEndpoint ?b . FILTER(?src != ?dst && ?a != ?b) } }
+""" ] .
+
+stpa:ProcessStateCorrespondenceShape a sh:NodeShape ;
+  sh:targetClass stpa:ProcessStateCorrespondence ;
+  sh:property [ sh:path stpa:estimateRelation ; sh:class rso:RelationSpecification ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:estimateCoordinate ; sh:class rso:CoordinateDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:processStateRelation ; sh:class rso:RelationSpecification ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path stpa:processStateCoordinate ; sh:class rso:CoordinateDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:sparql [ sh:message "Estimate and process-state coordinates must be distinct and belong to their declared relation signatures." ; sh:select """
+PREFIX stpa: <https://example.org/rso/stpa#>
+PREFIX arch: <https://example.org/rso/architecture#>
+PREFIX rso: <https://example.org/rso#>
+SELECT $this WHERE { $this stpa:estimateRelation ?er ; stpa:estimateCoordinate ?e ; stpa:processStateRelation ?pr ; stpa:processStateCoordinate ?p . FILTER(?e = ?p || NOT EXISTS { ?er rso:relationSignature/rso:hasCoordinate ?e . ?pr rso:relationSignature/rso:hasCoordinate ?p . }) }
+""" ] .
+
+# Segment checks are local. They do not prove end-to-end causal continuity,
+# authority adequacy, feedback accuracy, or safety. Architecture SHACL still
+# applies separately. An evaluator is needed for behavior and timing.
