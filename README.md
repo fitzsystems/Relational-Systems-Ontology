@@ -6,7 +6,7 @@ RSO is an ontology and a set of VS Code tools for specifying system architecture
 
 | If you want to… | Start with |
 | --- | --- |
-| Author a model in the SysML-like notation, stored as Turtle or as `.rso` | Install [RSO Preview.vsix](visual-code-extensions/RSO%20Preview.vsix), displayed in VS Code as **RSO Modeler** (0.2.0). |
+| Author a model in the SysML-like notation, stored as Turtle or as `.rso` | Install [RSO Model Editor.vsix](visual-code-extensions/RSO%20Model%20Editor.vsix), displayed in VS Code as **RSO Modeler** (0.2.0). |
 | Visualize control actions and feedback | Install [RSO STPA Preview.vsix](visual-code-extensions/RSO%20STPA%20Preview.vsix) alongside Modeler and open the [STPA preview example](examples/rso-stpa-view.rso). |
 | Inspect the formal STPA assertions or run graph validation | Open the [train-door Turtle example](examples/rso-train-door-example.ttl) with the ontology imports resolved. |
 
@@ -40,7 +40,7 @@ The architecture vocabulary is inspired by the Systems Attribute Ontology ([SAO]
 
 1. Clone the repository or use **Code → Download ZIP** on GitHub and extract the repository ZIP. Keep the `.vsix` files intact.
 2. Open **Visual Studio Code desktop 1.85 or later**, not Visual Studio IDE. Open the Command Palette with `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS).
-3. Run **Extensions: Install from VSIX…** and select `visual-code-extensions/RSO Preview.vsix`. It appears as **RSO Modeler** and replaces an installed 0.1.0.
+3. Run **Extensions: Install from VSIX…** and select `visual-code-extensions/RSO Model Editor.vsix`. It appears as **RSO Modeler** and replaces an installed 0.1.0.
 4. To add visualization, run the same command again and select `visual-code-extensions/RSO STPA Preview.vsix`. This is a **separate companion**, not an update or replacement for Modeler. Reload VS Code if prompted.
 
 ### Author a model stored as Turtle
