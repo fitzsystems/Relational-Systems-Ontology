@@ -6,7 +6,7 @@ RSO is an ontology and a set of VS Code tools for specifying system architecture
 
 | If you want to… | Start with |
 | --- | --- |
-| Author a textual model and export RDF | Install [RSO Preview.vsix](visual-code-extensions/RSO%20Preview.vsix), displayed in VS Code as **RSO Modeler**. |
+| Author a model in the SysML-like notation, stored as Turtle or as `.rso` | Install [RSO Preview.vsix](visual-code-extensions/RSO%20Preview.vsix), displayed in VS Code as **RSO Modeler** (0.2.0). |
 | Visualize control actions and feedback | Install [RSO STPA Preview.vsix](visual-code-extensions/RSO%20STPA%20Preview.vsix) alongside Modeler and open the [STPA preview example](examples/rso-stpa-view.rso). |
 | Inspect the formal STPA assertions or run graph validation | Open the [train-door Turtle example](examples/rso-train-door-example.ttl) with the ontology imports resolved. |
 
@@ -18,7 +18,7 @@ RSO is an ontology and a set of VS Code tools for specifying system architecture
 | [`model/rso-arch-ext.ttl`](model/rso-arch-ext.ttl) | Architecture module and optional STPA control-structure view (draft 0.2.0). Design vocabulary for component usages, endpoints, contracts, connections, exchanges, delegation, and composition bindings; STPA vocabulary for control roles, loops, control actions, feedback, and process-state correspondence; and the SHACL shapes for both. Imports the core. Replaces the former `rso-stpa-view.ttl`, which has been merged into it. |
 | [`examples/rso-train-door-example.ttl`](examples/rso-train-door-example.ttl) | RDF assertions for an illustrative train-door control structure. Imports the architecture module, which includes the STPA view. |
 | [`examples/rso-stpa-view.rso`](examples/rso-stpa-view.rso) | Textual train-door architecture with `// @stpa` annotations for the editor preview. |
-| [`visual-code-extensions/`](visual-code-extensions/) | Two installable VSIX packages. Modeler also includes a separate starter demonstrating subsystem delegation and a sampling transfer relation. |
+| [`visual-code-extensions/`](visual-code-extensions/) | Two installable VSIX packages. Modeler 0.2.0 edits `.ttl` files in the notation and still supports `.rso` files with Turtle export. It includes a starter demonstrating subsystem delegation and a sampling transfer relation. |
 
 ## Major design decisions
 
@@ -40,14 +40,25 @@ The architecture vocabulary is inspired by the Systems Attribute Ontology ([SAO]
 
 1. Clone the repository or use **Code → Download ZIP** on GitHub and extract the repository ZIP. Keep the `.vsix` files intact.
 2. Open **Visual Studio Code desktop 1.85 or later**, not Visual Studio IDE. Open the Command Palette with `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS).
-3. Run **Extensions: Install from VSIX…** and select `visual-code-extensions/RSO Preview.vsix`. It appears as **RSO Modeler**. If Modeler is already installed, keep it.
+3. Run **Extensions: Install from VSIX…** and select `visual-code-extensions/RSO Preview.vsix`. It appears as **RSO Modeler** and replaces an installed 0.1.0.
 4. To add visualization, run the same command again and select `visual-code-extensions/RSO STPA Preview.vsix`. This is a **separate companion**, not an update or replacement for Modeler. Reload VS Code if prompted.
 
-### Author a model and export Turtle
+### Author a model stored as Turtle
+
+The `.ttl` file is the only file on disk. Any text editor shows raw Turtle, and VS Code with Modeler also shows it in the SysML-like notation.
+
+1. Run **RSO: New Model (Turtle)**. Choose an empty model or the train-door starter, a `.ttl` location, and a stable, unique HTTP(S) model IRI without a fragment.
+2. To edit any existing `.ttl`, open it and click **RSO: Open Turtle as Model** in the editor title bar, or right-click the file in the Explorer. **RSO: Open Underlying Turtle** shows the raw file beside the view.
+3. Edit in the notation and resolve any errors in **Problems**. **Save** writes the change to the `.ttl`:
+   - Only RSO specification triples are rewritten. All other triples, including STPA assertions and annotations, are kept unchanged. Elements the notation cannot show faithfully stay as Turtle and are listed at the top of the view.
+   - A save that changes no triple leaves the file byte-for-byte unchanged. Otherwise the file is rewritten as grouped Turtle, keeping its leading comments and prefixes.
+   - Existing elements keep their IRIs. A renamed element is saved with a new IRI, and Modeler warns which elements were re-minted and which kept triples still point at the old IRIs.
+
+### Author an `.rso` file and export Turtle
 
 1. Run **RSO: New Train-Door Model** and save the starter as a `.rso` file. It demonstrates a train-level close request delegated at the doorway boundary and a local detection exchange used in a composition.
 2. Edit the model and resolve any errors in **Problems**. For a new model, start with component definitions and contracts, then add usages, endpoints, connections, and exchanges. Add relations, composition bindings, and goals as needed.
-3. With the `.rso` editor active, run **RSO: Export Turtle**. Enter a stable, unique HTTP(S) model IRI without a fragment and save the `.ttl` file. Reuse that IRI on later exports of the same model if you want its identifiers to remain stable. The exported graph imports the architecture ontology.
+3. With the `.rso` editor active, run **RSO: Export Turtle**. Enter a stable, unique HTTP(S) model IRI without a fragment and save the `.ttl` file. Reuse that IRI on later exports of the same model if you want its identifiers to remain stable. The exported graph imports the architecture ontology. The exported file can then be edited with **RSO: Open Turtle as Model**.
 
 ### Preview the STPA control structure
 
@@ -55,7 +66,7 @@ The architecture vocabulary is inspired by the Systems Attribute Ontology ([SAO]
 2. Look for the **reversal command** from controller to drive, **obstruction feedback** from sensor to controller, and separate cards for the controller’s estimate and the modeled doorway state.
 3. For your own model, copy the example’s `// @stpa` annotations. Name an existing architecture with `view`, assign roles to existing component usages, and reference an exchange and its producer and consumer participation names for each path. Close the annotation block with `// @stpa end`. The preview updates as you edit.
 
-Use `.rso` for Modeler’s editing and export features. The companion can also preview `.rfo` files, but it does not register `.rfo` as a Modeler language. **The examples do not round-trip:** the preview does not read Turtle, and Modeler’s exporter ignores `// @stpa` comments. Use the `.ttl` example when you need formal STPA assertions and the `.rso` example when you want to see the editor preview.
+The companion previews `.rso` and `.rfo` files; it does not register `.rfo` as a Modeler language. **STPA content does not round-trip between the two examples:** the STPA preview does not read Turtle, Modeler’s exporter ignores `// @stpa` comments, and Modeler’s Turtle view keeps STPA triples unchanged without showing them. Opening the `.ttl` example as a model shows its architecture in the notation and lists the STPA-only relations it keeps as Turtle. Use the `.ttl` example when you need formal STPA assertions and the `.rso` example when you want to see the editor preview.
 
 ## Use the ontology in an RDF/OWL tool
 
