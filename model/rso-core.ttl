@@ -1,6 +1,6 @@
 # RSO 0.1.0 draft. Replace example.org before production publication.
-@prefix rso: <https://example.org/rso#> .
-@prefix ex: <https://example.org/rso/examples/train-door#> .
+@prefix rso: <https://github.com/fitzsystems/Relational-Systems-Ontology/#> .
+@prefix ex: <https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/examples/rso-train-door-example.ttl#> .
 @prefix bfo: <http://purl.obolibrary.org/obo/> .
 @prefix cco: <https://www.commoncoreontologies.org/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -9,7 +9,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://example.org/rso> a owl:Ontology ;
+<https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/model/rso-core.ttl> a owl:Ontology ;
   owl:versionIRI <https://example.org/rso/0.1.0> ; owl:versionInfo "0.1.0 draft" ;
   owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.ttl>,
     <https://www.commoncoreontologies.org/2026-08-13/InformationEntityOntology>,
