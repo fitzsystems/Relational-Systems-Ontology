@@ -72,6 +72,18 @@ rso:PrescribedRelationSpecification a owl:Class ; rdfs:label "prescribed relatio
   rdfs:subClassOf rso:RelationSpecification, cco:ont00000965 ;
   skos:definition "A relation specifying permitted tuples, without asserting feasibility or observation."@en .
 
+rso:CompleteRelationSpecification a owl:Class ; rdfs:label "complete relation specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification ;
+  skos:definition "A relation specification asserting that its member tuples are all the members of the relation, so that a tuple not listed is not a member."@en ;
+  rdfs:comment "Closed membership is a declaration, not an inference. Without it, member tuples are a lower bound and absence is not negative evidence."@en .
+
+rso:ExpressionLanguage a owl:Class ; rdfs:label "expression language"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "Information specifying the syntax and interpretation used to read formal expressions."@en .
+
+rso:RSODomainLanguage a owl:NamedIndividual, rso:ExpressionLanguage ; rdfs:label "RSO domain expression language 0.1"@en ;
+  skos:definition "Value sets written as {member, ...}; integer or decimal with an optional interval such as [0, 5] or (0, *); boolean; or string. Names and quoted strings denote text values; numbers denote numeric values compared by value."@en .
+
 rso:TupleSpecification a owl:Class ; rdfs:label "tuple specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
   skos:definition "Information encoding an assignment of values to the coordinates of a signature."@en .
@@ -218,6 +230,9 @@ rso:hasContextOrder a owl:ObjectProperty ; rdfs:label "has context order"@en ;
   rdfs:domain rso:BehaviorBoxSpecification ; rdfs:range rso:FeasibilityOrderSpecification .
 rso:hasRealizationOrder a owl:ObjectProperty ; rdfs:label "has realization order"@en ;
   rdfs:domain rso:BehaviorBoxSpecification ; rdfs:range rso:FeasibilityOrderSpecification .
+rso:expressionLanguage a owl:ObjectProperty ; rdfs:label "expression language"@en ;
+  rdfs:domain cco:ont00000958 ; rdfs:range rso:ExpressionLanguage ;
+  rdfs:comment "Declares how the subject's rso:formalExpression is to be read by an evaluator."@en .
 rso:coordinateIndex a owl:DatatypeProperty ; rdfs:label "coordinate index"@en ;
   rdfs:domain rso:CoordinateDefinition ; rdfs:range xsd:positiveInteger .
 rso:encodedValue a owl:DatatypeProperty ; rdfs:label "encoded value"@en ;
@@ -228,7 +243,7 @@ rso:formalExpression a owl:DatatypeProperty ; rdfs:label "formal expression"@en 
 rso:groundedOccurrence rdfs:subPropertyOf cco:ont00001808 .
 rso:hasInternalPerformer rdfs:comment "Scope-relative designation, not physical parthood and not a proof of closed actor membership."@en .
 rso:hasMemberTuple rdfs:comment "Positive membership only. Use separate relation specifications for distinct membership semantics."@en .
-rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an expression language and interpretation before using an evaluator."@en .
+rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an expression language with rso:expressionLanguage before using an evaluator; undeclared expressions are not evaluated."@en .
 
 # Logical constraints. OWL existential restrictions are not closed-world checks.
 [] a owl:AllDisjointClasses ; owl:members (rso:InputCoordinate rso:OutputCoordinate rso:AuxiliaryStateCoordinate) .
@@ -287,8 +302,10 @@ ex:Scope a rso:ModelScopeSpecification ; rso:hasInternalPerformer ex:Controller,
 ex:Signature a rso:ModelSignature ; rso:hasCoordinate ex:Condition, ex:Elapsed .
 ex:Condition a rso:InputCoordinate ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:Conditions .
 ex:Elapsed a rso:OutputCoordinate ; rso:coordinateIndex "2"^^xsd:positiveInteger ; rso:hasValueDomain ex:Seconds .
-ex:Conditions a rso:ValueDomainSpecification ; rso:formalExpression "{enabled_close_with_obstruction}" .
-ex:Seconds a rso:ValueDomainSpecification ; rdfs:comment "Nonnegative decimal elapsed time in seconds."@en .
+ex:Conditions a rso:ValueDomainSpecification ; rso:formalExpression "{enabled_close_with_obstruction}" ;
+  rso:expressionLanguage rso:RSODomainLanguage .
+ex:Seconds a rso:ValueDomainSpecification ; rdfs:comment "Nonnegative decimal elapsed time in seconds."@en ;
+  rso:formalExpression "decimal [0, *)" ; rso:expressionLanguage rso:RSODomainLanguage .
 ex:Predicted a rso:PredictiveRelationSpecification ; rso:relationSignature ex:Signature ; rso:hasMemberTuple ex:LateTuple .
 ex:Observed a rso:ObservedRelationSpecification ; rso:relationSignature ex:Signature ; rso:hasMemberTuple ex:LateTuple .
 ex:LateTuple a rso:TupleSpecification ; rso:hasBinding
