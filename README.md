@@ -6,7 +6,7 @@ RSO is an ontology and a VS Code extension for specifying system architecture, m
 
 | If you want to… | Start with |
 | --- | --- |
-| Author a model in the SysML-like notation, stored as Turtle or as `.rso` | Install [RSO Model Editor.vsix](visual-code-extensions/RSO%20Model%20Editor.vsix), displayed in VS Code as **RSO Modeler** (0.3.0). |
+| Author a model in the SysML-like notation, stored as Turtle | Install [RSO Model Editor.vsix](visual-code-extensions/RSO-Model-Editor.vsix), displayed in VS Code as **RSO Modeler** (0.3.0). |
 | Check that a model is a well-formed Mesarovic system | Run **RSO: Evaluate Model** in Modeler, or `node cli.js <model.ttl>` from its folder. See [Evaluate a model](#evaluate-a-model). |
 | Inspect the formal STPA assertions or run graph validation | Open the [train-door Turtle example](examples/rso-train-door-example.ttl) with the ontology imports resolved. |
 
