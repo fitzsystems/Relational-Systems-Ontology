@@ -16,6 +16,15 @@ Mesarovic's relational view starts with a collection of variables and their poss
 
 A tuple `(v1, ..., vn)` belongs to `S` exactly when that combination is permitted by the specified relation. This is more general than a deterministic function: the same input may admit multiple outputs or none.
 
+> ### Thermostat Example ###
+>
+> Let me illustrate the above idea with a simple example:
+> * Take domains of interest as being a perceived temperature in the room `V1` and the heating (or not) of air in the room, `V2`.
+> * `V1` can take `{cold, hot}`, and `V2` can take `{heating, idle}`.
+> * The Ordered Coordinate Signature here is `(V1,V2)`.
+> * The Cartesian Product of the Ordered Coordinate Signature is therefore the set of the following tuples, `{(cold, heating), (cold, idle), (hot, heating), (hot, idle)}`.
+> * A working thermostat, however, only takes a subset of this Cartesian Product, i.e. `{(cold, heating), (hot, idle)}`.
+
 | Theory concept | RSO core representation | Connection |
 | --- | --- | --- |
 | System boundary and assumptions | `rso:ModelScopeSpecification`, via `rso:hasScope` | States what the relation is intended to describe and under which conditions. |
@@ -42,6 +51,37 @@ Conceptually, if `S1(x,z)` and `S2(z,y)` share an internal variable `z`, their e
 This is an **illustration of relational composition**, not an assertion that every RSO composition uses this exact rule. Shared coordinates must be interpreted compatibly, including domains, units, timing and direction. In the architecture extension, explicit exchange-to-coordinate bindings and an identity assumption or transfer relation make that interpretation visible; a physical connection alone does not prove equality of model variables.
 
 `rso:FeedbackCompositionSpecification` specializes composition for cyclic dependencies. It may reference `rso:DecisionRuleSpecification` through `rso:hasDecisionRule`; the rule specifies a choice under stated information and uncertainty assumptions. Feedback is not merely a drawn loop: its timing, state and solution conditions matter to whether the resulting relation is well-defined. OWL records these specifications but does not solve the feedback equations or check existence and uniqueness of solutions.
+
+> ### Example ###
+> Developing the above simple example further, instead of examining a single relation (perceived room temperature and the thermal output of heating), I'll treat it as a combination of two relations that share a variable.
+> * Controller `S1(t, s)`: relates the perceived temperature `t ∈ {cold, hot}` to the switch command `s ∈ {on, off}`.
+> `S1 = {(cold, on), (hot, off)}`
+> * Heater `S2(s, h)`: relates the switch `s` to the heat output `h ∈ {heating, idle}`.
+> `S2 = {(on, heating), (off, idle)}`
+>
+> The switch `s` is the internal variable `z` mentioned above. It is an output of `S1` and an input to `S2`.
+>
+> #### Composition ####
+> To get the overall system (temperature in, heat out), apply the rule:
+> 
+> `S(t, h) ⇔ ∃s [S1(t, s) ∧ S2(s, h)]`
+> 
+> You keep only the pairs where the two parts agree on s, then drop s:
+>
+> | t | s (matched) | h | Keep? |
+> | --- | --- | --- | --- |
+> | cold	| on	| heating	| ✓ |
+> | hot	| off	| idle	| ✓ |
+> | cold	| on	| idle	| ✗ (heater disagrees) |
+> | hot	| off	| heating	| ✗ (heater disagrees) |
+>
+> The result is S = {(cold, heating), (hot, idle)}.
+> 
+> RSO terms map onto this concept as follows:
+> 
+> `rso:CompositionSpecification` is the recipe "join `S1` (Controller) and `S2` (Heater) on `s` (switch), then hide `s`".
+> `rso:hasOperandRelation` points to `S1` and `S2`.
+> The switch `s` is internal. It is needed to build `S` but is not visible at the boundary (t, h). If you needed extra internal memory, such as the last switch state to give the thermostat hysteresis, that would be a `rso:AuxiliaryStateCoordinate`, referenced by `rso:usesAuxiliaryState`.
 
 ## 3. From admissible behavior to goals: G, T and R
 
