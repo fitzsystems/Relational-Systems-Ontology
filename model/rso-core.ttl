@@ -34,7 +34,8 @@ rso:ModelSignature a owl:Class ; rdfs:label "model signature"@en ;
 
 rso:CoordinateDefinition a owl:Class ; rdfs:label "coordinate definition"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "A signature-local definition of a modeled variable, distinct from what it represents."@en .
+  skos:definition "A signature-local definition of a modeled variable, distinct from what it represents."@en ;
+  skos:editorialNote "Within composition, a coordinate is shared only by reusing the same coordinate definition. Coordinates that differ in domain, units, time basis or interpretation are distinct definitions, and any correspondence between them is itself a relation specification. Do not use owl:sameAs between coordinate definitions to create sharing."@en .
 
 rso:InputCoordinate a owl:Class ; rdfs:label "input coordinate"@en ;
   rdfs:subClassOf rso:CoordinateDefinition ;
@@ -102,7 +103,7 @@ rso:DecisionRuleSpecification a owl:Class ; rdfs:label "decision rule specificat
 
 rso:CompositionSpecification a owl:Class ; rdfs:label "composition specification"@en ;
   rdfs:subClassOf rso:ConstructiveSpecification ;
-  skos:definition "A procedure combining operand relations by matching declared shared coordinates and projecting to the external signature."@en .
+  skos:definition "A procedure combining operand relations by joining on coordinate definitions that the operands' signatures have in common and projecting to the external signature. Distinct coordinate definitions are related only through an explicit operand relation."@en .
 
 rso:FeedbackCompositionSpecification a owl:Class ; rdfs:label "feedback composition specification"@en ;
   rdfs:subClassOf rso:CompositionSpecification ;
@@ -293,37 +294,3 @@ rso:TerminalSystemModel rdfs:subClassOf
 rso:GroundedBehaviorOccurrence rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty bfo:BFO_0000055 ; owl:someValuesFrom bfo:BFO_0000016 ],
   [ a owl:Restriction ; owl:onProperty bfo:BFO_0000057 ; owl:someValuesFrom bfo:BFO_0000040 ] .
-
-# Hypothetical example. Neither timings nor evidence are project data.
-ex:DoorModel a rso:TerminalSystemModel ; rso:hasSignature ex:Signature ;
-  rso:hasScope ex:Scope ; rso:hasRelation ex:Predicted, ex:Observed ; rso:hasGrounding ex:Grounding .
-ex:Scope a rso:ModelScopeSpecification ; rso:hasInternalPerformer ex:Controller, ex:Sensor, ex:Drive ;
-  rdfs:comment "One enabled closing scenario. Train-level close request is external. This projection includes only runs with measurable reversal onset."@en .
-ex:Signature a rso:ModelSignature ; rso:hasCoordinate ex:Condition, ex:Elapsed .
-ex:Condition a rso:InputCoordinate ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:Conditions .
-ex:Elapsed a rso:OutputCoordinate ; rso:coordinateIndex "2"^^xsd:positiveInteger ; rso:hasValueDomain ex:Seconds .
-ex:Conditions a rso:ValueDomainSpecification ; rso:formalExpression "{enabled_close_with_obstruction}" ;
-  rso:expressionLanguage rso:RSODomainLanguage .
-ex:Seconds a rso:ValueDomainSpecification ; rdfs:comment "Nonnegative decimal elapsed time in seconds."@en ;
-  rso:formalExpression "decimal [0, *)" ; rso:expressionLanguage rso:RSODomainLanguage .
-ex:Predicted a rso:PredictiveRelationSpecification ; rso:relationSignature ex:Signature ; rso:hasMemberTuple ex:LateTuple .
-ex:Observed a rso:ObservedRelationSpecification ; rso:relationSignature ex:Signature ; rso:hasMemberTuple ex:LateTuple .
-ex:LateTuple a rso:TupleSpecification ; rso:hasBinding
-  [ a rso:CoordinateBinding ; rso:bindsCoordinate ex:Condition ; rso:encodedValue "enabled_close_with_obstruction" ],
-  [ a rso:CoordinateBinding ; rso:bindsCoordinate ex:Elapsed ; rso:encodedValue 1.2 ] .
-ex:Grounding a rso:GroundingSpecification ; rso:hasCoordinateGrounding ex:TimingGrounding .
-ex:TimingGrounding a rso:CoordinateGrounding ; rso:groundsCoordinate ex:Elapsed ;
-  rdfs:comment "Time from physical obstruction onset to first actual reversal motion, using synchronized observations."@en .
-ex:Controller a cco:ont00000995 .
-ex:Sensor a cco:ont00000995 .
-ex:Drive a cco:ont00000995 .
-ex:ReverseFunction a cco:ont00000323 ; bfo:BFO_0000197 ex:Drive .
-ex:Reversal a rso:GroundedBehaviorOccurrence ; bfo:BFO_0000055 ex:ReverseFunction ; bfo:BFO_0000057 ex:Drive .
-ex:Trace a rso:ObservedTrace ; rso:groundedOccurrence ex:Reversal ; rso:encodesTraceAsTuple ex:LateTuple .
-ex:Criterion a rso:AcceptanceCriterion ; rso:hasContextDomain ex:Conditions ; rso:hasPerformanceDomain ex:Seconds ;
-  rso:hasPerformanceMapping ex:G ; rso:hasReferenceMapping ex:T ; rso:hasSatisfactionRelation ex:R .
-ex:G a rso:PerformanceMapping ; rso:formalExpression "G(tuple) = tuple.elapsed" .
-ex:T a rso:ReferenceMapping ; rso:formalExpression "T(enabled_close_with_obstruction) = 1.0 s (fictional)" .
-ex:R a rso:SatisfactionRelationSpecification ; rso:formalExpression "R(g,t) iff g <= t" .
-ex:LateAssessment a rso:AssessmentRecord ; rso:evaluatesTrace ex:Trace ; rso:usesCriterion ex:Criterion ; rso:hasOutcome rso:Fail ;
-  rdfs:comment "Illustrative trace-level outcome: 1.2 s exceeds the fictional 1.0 s threshold. No model-wide acceptance claim is made."@en .
