@@ -19,11 +19,12 @@ A tuple `(v1, ..., vn)` belongs to `S` exactly when that combination is permitte
 > ### Thermostat Example ###
 >
 > Let me illustrate the above idea with a simple example:
-> * Take domains of interest as being a perceived temperature in the room `V1` and the heating (or not) of air in the room, `V2`.
-> * `V1` can take `{cold, hot}`, and `V2` can take `{heating, idle}`.
-> * The Ordered Coordinate Signature here is `(V1,V2)`.
+> * Take domains of interest as being the ambient room temperature `a` and the heating of air in the room, `h`. These domains are equivalent to `V1` and `V2` mentioned above.
+> * `a` can take `{cold, hot}`, and `h` can take `{heating, idle}`.
+> * The Ordered Coordinate Signature here is `(a,h)`.
 > * The Cartesian Product of the Ordered Coordinate Signature is therefore the set of the following tuples, `{(cold, heating), (cold, idle), (hot, heating), (hot, idle)}`.
-> * A working thermostat, however, only takes a subset of this Cartesian Product, i.e. `{(cold, heating), (hot, idle)}`.
+> * A working relationship, however, only takes a subset of this Cartesian Product, i.e. `{(cold, heating), (hot, idle)}`.
+> * Hence `S = {(cold, heating), (hot, idle)}`
 
 | Theory concept | RSO core representation | Connection |
 | --- | --- | --- |
@@ -52,36 +53,64 @@ This is an **illustration of relational composition**, not an assertion that eve
 
 `rso:FeedbackCompositionSpecification` specializes composition for cyclic dependencies. It may reference `rso:DecisionRuleSpecification` through `rso:hasDecisionRule`; the rule specifies a choice under stated information and uncertainty assumptions. Feedback is not merely a drawn loop: its timing, state and solution conditions matter to whether the resulting relation is well-defined. OWL records these specifications but does not solve the feedback equations or check existence and uniqueness of solutions.
 
-> ### Example ###
-> Developing the above simple example further, instead of examining a single relation (perceived room temperature and the thermal output of heating), I'll treat it as a combination of two relations that share a variable.
-> * Controller `S1(t, s)`: relates the perceived temperature `t ∈ {cold, hot}` to the switch command `s ∈ {on, off}`.
+> ### Thermostat Example Continued ###
+> Developing the above simple example further, instead of examining a single relation (ambient room temperature and the heating of air in the room), the theory allows for the combination of two relations that share a variable.
+> * Controller `S1(a, w)`: relates the ambient room temperature `a ∈ {cold, hot}` to the thermostat switch command `w ∈ {on, off}`.
 > `S1 = {(cold, on), (hot, off)}`
-> * Heater `S2(s, h)`: relates the switch `s` to the heat output `h ∈ {heating, idle}`.
+> * Heater `S2(w, h)`: relates the thermostat switch command `w` to the heating of air in the room `h ∈ {heating, idle}`.
 > `S2 = {(on, heating), (off, idle)}`
 >
-> The switch `s` is the internal variable `z` mentioned above. It is an output of `S1` and an input to `S2`.
+> The switch `w` is the internal variable as it is an output of `S1` and an input to `S2`.
 >
-> #### Composition ####
-> To get the overall system (temperature in, heat out), apply the rule:
+> #### Composition and Construction ####
+> To get the overall system (ambient room temperature as input, and heating of air in the room as an output), apply the rule:
 > 
-> `S(t, h) ⇔ ∃s [S1(t, s) ∧ S2(s, h)]`
+> `S(a, h) ⇔ ∃w [S1(a, w) ∧ S2(w, h)]`
 > 
-> You keep only the pairs where the two parts agree on s, then drop s:
+> You keep only the pairs where the two parts agree on `w`, then drop `w`:
 >
-> | t | s (matched) | h | Keep? |
+> | a | w (matched) | h | Keep? |
 > | --- | --- | --- | --- |
 > | cold	| on	| heating	| ✓ |
 > | hot	| off	| idle	| ✓ |
 > | cold	| on	| idle	| ✗ (heater disagrees) |
 > | hot	| off	| heating	| ✗ (heater disagrees) |
 >
-> The result is S = {(cold, heating), (hot, idle)}.
+> 
+> We can therefore demonstrate that the composition of `S1` and `S2` is `S = {(cold, heating), (hot, idle)}` **which is the same as our earlier declaration.**
 > 
 > RSO terms map onto this concept as follows:
 > 
-> `rso:CompositionSpecification` is the recipe "join `S1` (Controller) and `S2` (Heater) on `s` (switch), then hide `s`".
-> `rso:hasOperandRelation` points to `S1` and `S2`.
-> The switch `s` is internal. It is needed to build `S` but is not visible at the boundary (t, h). If you needed extra internal memory, such as the last switch state to give the thermostat hysteresis, that would be a `rso:AuxiliaryStateCoordinate`, referenced by `rso:usesAuxiliaryState`.
+> `rso:CompositionSpecification` is the recipe "join `S1` (Controller) and `S2` (Heater) on `w` (switch), then hide `w`", where `rso:hasOperandRelation` points to `S1` and `S2`.
+> The switch `w` is internal and is needed to build `S` but is not visible at the boundary `(a, h)`. If you needed extra internal memory, such as the last switch state to give the thermostat hysteresis, that would be a `rso:AuxiliaryStateCoordinate`, referenced by `rso:usesAuxiliaryState`.
+> 
+>  #### Feedback ####
+> So far the relation, `S`, has been linear. Now the theory introduces feedback by introducing another relation, `S3`, which is the room in which the heater and thermostat reside. It is modeled as:
+> 
+> `S3(h, a): S3 = {(heating, hot), (idle, cold)}`
+> 
+> This forms a cycle: `a → w → h → a`. A naive approach treats the cycle as one more static join:
+> 
+> `S(a) ⇔ ∃w, h [S1(a, w) ∧ S2(w, h) ∧ S3(h, a)]`
+> 
+> Check both candidate values of `a`:
+> 
+> `a = cold` gives `w = on`, then `h = heating`, then `a = hot`. This contradicts `a = cold`.
+> Likewise, `a = hot` gives `w = off`, then `h = idle`, then `a = cold`. This also contradicts the initial condition.
+> 
+> The result is `S = ∅`. The feedback loop diagram looks fine, but the relation is empty.
+> 
+> The fix is to make timing explicit. Temperature *now* determines the switch *now*, and that determines the temperature *next*:
+> 
+> `S(a_k, a_{k+1}) ⇔ ∃w, h [S1(a_k, w) ∧ S2(w, h) ∧ S3(h, a_{k+1})]` giving `S = {(cold, hot), (hot, cold)}`
+> 
+> That describes a well-defined oscillation. Whether a feedback relation has any solution, exactly one, or many depends on these timing and state choices.
+> 
+> How this maps onto RSO:
+> 
+> `rso:FeedbackCompositionSpecification` records the cyclic composition together with its timing and state assumptions.
+> `rso:DecisionRuleSpecification`, reached via `rso:hasDecisionRule`, is the controller's rule: "if ambient room temperature is cold, switch on". It is a choice made under stated information assumptions. E.g. the controller senses the room temperature, not the true ambient room temperature.
+> OWL can store all of this, but it cannot tell you that the static version is empty or that the timed version oscillates.
 
 ## 3. From admissible behavior to goals: G, T and R
 
@@ -91,11 +120,74 @@ A relation answers **what behavior is possible or permitted**. A goal answers **
 2. **`T` reference mapping** (`rso:ReferenceMapping`, `rso:hasReferenceMapping`): maps the relevant context to a reference value or target, such as a context-dependent time limit.
 3. **`R` satisfaction relation** (`rso:SatisfactionRelationSpecification`, `rso:hasSatisfactionRelation`): states which pairs of performance and reference values count as satisfactory.
 
-For behavior `s` and context `c`, the conceptual test is **`(G(s), T(c)) ∈ R`**. Thus `G` measures, `T` supplies the comparison reference, and `R` defines the comparison semantics. A threshold is not itself a performance observation, and a performance number is not itself a pass/fail verdict. `rso:hasContextDomain` and `rso:hasPerformanceDomain` identify the relevant domains. `rso:AcceptanceCriterion` is a prescriptive specialization of a goal.
+For behavior `b` and context `c`, the conceptual test is **`(G(b), T(c)) ∈ R`**. Thus `G` measures, `T` supplies the comparison reference, and `R` defines the comparison semantics. A threshold is not itself a performance observation, and a performance number is not itself a pass/fail verdict. `rso:hasContextDomain` and `rso:hasPerformanceDomain` identify the relevant domains. `rso:AcceptanceCriterion` is a prescriptive specialization of a goal.
 
-### Worked example: train-door reversal
-
-In the hypothetical example embedded in `model/rso-core.ttl`, the terminal signature contains an input condition and an output elapsed time. A tuple records `enabled_close_with_obstruction` and `1.2` seconds. The illustrative goal specifies `G(tuple) = tuple.elapsed`, `T(enabled_close_with_obstruction) = 1.0 s`, and `R(g,t)` iff `g ≤ t`. Therefore `(1.2 s, 1.0 s) ∉ R`, and the associated **trace-level** assessment is `Fail`. The values are fictional; the example establishes no rail requirement or project finding.
+> ### Thermostat Example Continued ###
+> The composite relation tells us what the thermostat can do yet it cannot tell us whether that is good enough. The Systems Theory then provides the concept of a goal to address that question.
+>
+> First, let
+> - `B` be the set of behaviors (here, the traces the system relation allows),
+> - `C` be the context domain `(rso:hasContextDomain)`,
+> - `P` be the performance domain `(rso:hasPerformanceDomain)`,
+> - `Q` be the reference domain, the set of values a target can take.
+> 
+>
+> **A behavior**. Take a behavior `b` to be a trace of room temperature over four time steps. The timed relation allows exactly two such traces:
+>
+> `b₁ = (cold, hot, cold, hot)`
+> `b₂ = (hot, cold, hot, cold)`
+> 
+> A trace like `(hot, hot, hot, hot)` is not in the relation as the thermostat cannot produce it.
+> 
+> **A context**. Let the context `c` be occupancy, `c ∈ {occupied, away}`.
+> 
+> #### The goal triple (G, T, R) ####
+> 
+> | Part | Definition | Informal Definition | Example values |
+> | --- | --- | --- |
+> | `G` performance mapping | `G : B → P` which gives `p = G(b)` for a behavior `b ∈ B`. | Performance Mapping is the mapping between possible behaviors to possible performances. `G` **reports what happened**. | Number of steps where `a = hot`, e.g. `G(b₁) = 2, G(b₂) = 2` |
+> | `T` reference mapping | `T : C → Q` which gives `r = T(c)` for a context `c ∈ C` | Reference Mapping is the mapping between possible contexts to possible domain values. `T` **decides what is required**. | Required number of hot steps for the context, e.g. `T(occupied) = 3, T(away) = 0` |
+> | `R` satisfaction relation | `R ⊆ P × Q` which gives the set of pairs `(p, r)` that count as satisfactory | Satisfaction relation establishes a subset of the possible combination of performances and references which are satisfactory. `R` **decides whether what happened meets the requirement**. | `(2, 0) ∈ R, (2, 3) ∉ R` |
+>
+> 
+> **The domains:**
+> 
+> `rso:hasPerformanceDomain` is `{0, 1, 2, 3, 4}`.
+> `rso:hasContextDomain` is `{occupied, away}`.
+> 
+> The test `(G(b), T(c)) ∈ R`
+> 
+> | Behavior | Context | G(b) | T(c) | In R? |
+> | --- | --- | --- | --- | --- |
+> | b₁ | away | 2 | 0 | ✓ satisfies |
+> | b₁ | occupied | 2 | 3 | ✗ fails |
+> | b₂ | occupied | 2 | 3 | ✗ fails |
+> 
+> What the example shows
+> 
+> Possible but failing. s₁ is in the relation, so the thermostat really can behave this way, but it fails the goal when the room is occupied. Being in the relation is not the same as being acceptable.
+> Satisfying but impossible. (hot, hot, hot, hot) would give G = 4 and pass in every context. It is not in the relation, so the goal cannot make it happen. Being acceptable is not the same as being possible.
+> Same behavior, different verdict. s₁ passes when the room is empty and fails when it is occupied. The context changes the reference T(c). It does not change the behavior.
+> The three parts are separate.
+> 2 is a performance value. On its own it is neither a pass nor a fail.
+> 3 is a reference value. It is not something anyone observed.
+> Changing R to "within one step of the target", |p − r| ≤ 1, makes (2, 3) pass, with no change to G, T or the thermostat.
+>
+> Prescriptive goals and model-wide verdicts
+>
+> Stated as a requirement, the goal becomes an rso:AcceptanceCriterion: "When occupied, the room shall be hot in at least 3 of every 4 steps."
+>
+> A verdict on one trace is not a verdict on the model. To accept the thermostat model in the occupied context, every behavior its predicted relation allows would have to satisfy the criterion. Here both allowed traces give G = 2, so the whole model fails, not just one unlucky run.
+>
+> The fix is to change the system, not the goal. For example, adding hysteresis through an rso:AuxiliaryStateCoordinate (remembering the previous switch state) gives a new relation whose traces can stay hot longer. You then re-evaluate the same (G, T, R) against it.
+>
+> Mapping to RSO
+>
+> rso:GoalSpecification is the whole triple.
+> rso:hasPerformanceMapping points to G (count hot steps).
+> rso:hasReferenceMapping points to T (occupancy to required count).
+> rso:hasSatisfactionRelation points to R (p ≥ r).
+> OWL records all of this. Computing G and T and checking membership in R is work for the relational evaluator, not the ontology.
 
 ## 4. Model, prediction, observation and assessment are not interchangeable
 
