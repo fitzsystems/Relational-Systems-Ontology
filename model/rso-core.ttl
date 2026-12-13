@@ -1,4 +1,4 @@
-# RSO 0.1.0 draft. Replace example.org before production publication.
+# RSO 0.2.0 draft. Replace example.org before production publication.
 @prefix rso: <https://github.com/fitzsystems/Relational-Systems-Ontology/#> .
 @prefix ex: <https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/examples/rso-train-door-example.ttl#> .
 @prefix bfo: <http://purl.obolibrary.org/obo/> .
@@ -10,14 +10,14 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/model/rso-core.ttl> a owl:Ontology ;
-  owl:versionIRI <https://example.org/rso/0.1.0> ; owl:versionInfo "0.1.0 draft" ;
+  owl:versionIRI <https://example.org/rso/0.2.0> ; owl:versionInfo "0.2.0 draft" ;
   owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.ttl>,
     <https://www.commoncoreontologies.org/2026-08-13/InformationEntityOntology>,
     <https://www.commoncoreontologies.org/2026-08-13/ArtifactOntology> ;
   rdfs:label "Relational Systems Ontology"@en ;
   dcterms:source "M. D. Mesarovic, General Systems Theory and Its Mathematical Foundation (1967), DTIC AD0659485, sections 1, 2 and 5.",
     "Mahlum et al., Formal Structures in Systems Ontology towards Air Traffic Management Architectures (2025), NASA/TM-20250010771, sections 2 and 4 and Appendix A." ;
-  rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Validate unique coordinate indices, agreement of signatures and domains, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
+  rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Time systems are a specialization in which coordinate value domains are trajectory sets A^T over a declared time set. Validate unique coordinate indices, agreement of signatures and domains, a common time set within a time system, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
 
 # Classes. CCO: 00958 information content; 00853 descriptive; 00965 prescriptive.
 rso:RelationalSystemModel a owl:Class ; rdfs:label "relational system model"@en ;
@@ -27,6 +27,11 @@ rso:RelationalSystemModel a owl:Class ; rdfs:label "relational system model"@en 
 rso:TerminalSystemModel a owl:Class ; rdfs:label "terminal system model"@en ;
   rdfs:subClassOf rso:RelationalSystemModel ;
   skos:definition "A relational system model whose boundary coordinates partition into inputs X and outputs Y, specifying S as a subset of X times Y."@en .
+
+rso:TimeSystemModel a owl:Class ; rdfs:label "time system model"@en ;
+  rdfs:subClassOf rso:RelationalSystemModel ;
+  skos:definition "A relational system model whose coordinates take trajectories over a common declared time set as values, so that its relation holds between whole trajectories rather than instantaneous values."@en ;
+  skos:editorialNote "Following Mesarovic's general time systems. A terminal time system specifies S as a subset of A^T times B^T. That all coordinates share one time set is checked outside OWL. Coordinates over different time sets or sampling bases are distinct definitions related by an explicit relation specification."@en .
 
 rso:ModelSignature a owl:Class ; rdfs:label "model signature"@en ;
   rdfs:subClassOf cco:ont00000958 ;
@@ -47,11 +52,23 @@ rso:OutputCoordinate a owl:Class ; rdfs:label "output coordinate"@en ;
 
 rso:AuxiliaryStateCoordinate a owl:Class ; rdfs:label "auxiliary state coordinate"@en ;
   rdfs:subClassOf rso:CoordinateDefinition ;
-  skos:definition "A coordinate used in a constructive specification but not exposed at the terminal boundary."@en .
+  skos:definition "A coordinate used in a constructive specification but not exposed at the terminal boundary."@en ;
+  skos:editorialNote "In a time system, a state coordinate may take state trajectories as values, or a state-object value domain used by a state-transition specification. Declare which."@en .
 
 rso:ValueDomainSpecification a owl:Class ; rdfs:label "value domain specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "Information specifying a value set, including units, time basis or reference frame where relevant."@en .
+  skos:definition "Information specifying a value set, including units, time basis or reference frame where relevant."@en ;
+  rdfs:comment "A value domain makes no commitment about time unless it is a rso:TrajectoryDomainSpecification, whose members are time functions."@en .
+
+rso:TimeSetSpecification a owl:Class ; rdfs:label "time set specification"@en ;
+  rdfs:subClassOf rso:ValueDomainSpecification ;
+  skos:definition "A value domain specifying a linearly ordered time set, including its members, units and origin."@en ;
+  skos:editorialNote "This is the time set of a time system. It is distinct from the reference mapping T of a goal specification and from any period during which a model is considered valid. Under rso:RSODomainLanguage 0.1, an integer interval denotes discrete time and a decimal interval denotes continuous time."@en .
+
+rso:TrajectoryDomainSpecification a owl:Class ; rdfs:label "trajectory domain specification"@en ;
+  rdfs:subClassOf rso:ValueDomainSpecification ;
+  skos:definition "A value domain whose members are functions from a time set to a value set, written A^T."@en ;
+  skos:editorialNote "State restrictions on admissible trajectories, such as piecewise constancy, continuity, bounds or sampling, as part of this specification."@en .
 
 rso:ModelScopeSpecification a owl:Class ; rdfs:label "model scope specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
@@ -68,6 +85,16 @@ rso:PredictiveRelationSpecification a owl:Class ; rdfs:label "predictive relatio
 rso:ObservedRelationSpecification a owl:Class ; rdfs:label "observed relation specification"@en ;
   rdfs:subClassOf rso:RelationSpecification ;
   skos:definition "A relation specifying tuples derived from observations under a declared interpretation."@en .
+
+rso:TimeInvariantRelationSpecification a owl:Class ; rdfs:label "time-invariant relation specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification ;
+  skos:definition "A relation specification over trajectory coordinates asserting that the relation is closed under time shifts of its time set."@en ;
+  rdfs:comment "Stationarity is a declaration for an evaluator to check, not an inference."@en .
+
+rso:NonanticipatoryRelationSpecification a owl:Class ; rdfs:label "nonanticipatory relation specification"@en ;
+  rdfs:subClassOf rso:RelationSpecification ;
+  skos:definition "A relation specification over a terminal time system asserting that output trajectories up to any time depend only on input trajectories up to that time."@en ;
+  rdfs:comment "Causality is a declaration for an evaluator to check, not an inference."@en .
 
 rso:PrescribedRelationSpecification a owl:Class ; rdfs:label "prescribed relation specification"@en ;
   rdfs:subClassOf rso:RelationSpecification, cco:ont00000965 ;
@@ -87,11 +114,13 @@ rso:RSODomainLanguage a owl:NamedIndividual, rso:ExpressionLanguage ; rdfs:label
 
 rso:TupleSpecification a owl:Class ; rdfs:label "tuple specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "Information encoding an assignment of values to the coordinates of a signature."@en .
+  skos:definition "Information encoding an assignment of values to the coordinates of a signature."@en ;
+  skos:editorialNote "In a time system, a tuple assigns one whole trajectory to each coordinate, not a value at one instant."@en .
 
 rso:CoordinateBinding a owl:Class ; rdfs:label "coordinate binding"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "An assignment of one encoded value to one coordinate."@en .
+  skos:definition "An assignment of one encoded value to one coordinate."@en ;
+  rdfs:comment "For a trajectory domain, the value encodes a function, either inline with rso:encodedValue in a declared expression language or by reference with rso:encodedValueResource."@en .
 
 rso:ConstructiveSpecification a owl:Class ; rdfs:label "constructive specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
@@ -107,7 +136,8 @@ rso:CompositionSpecification a owl:Class ; rdfs:label "composition specification
 
 rso:FeedbackCompositionSpecification a owl:Class ; rdfs:label "feedback composition specification"@en ;
   rdfs:subClassOf rso:CompositionSpecification ;
-  skos:definition "A composition with feedback, including timing or other conditions needed for a well-defined result."@en .
+  skos:definition "A composition with feedback, including timing or other conditions needed for a well-defined result."@en ;
+  skos:editorialNote "In a time system, a well-defined feedback composition usually requires a delay or strict nonanticipation somewhere in the loop. State that condition explicitly."@en .
 
 rso:GoalSpecification a owl:Class ; rdfs:label "goal specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
@@ -119,11 +149,13 @@ rso:AcceptanceCriterion a owl:Class ; rdfs:label "acceptance criterion"@en ;
 
 rso:PerformanceMapping a owl:Class ; rdfs:label "performance mapping"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "Specification of G, mapping a tuple to a performance value."@en .
+  skos:definition "Specification of G, mapping a tuple to a performance value."@en ;
+  rdfs:comment "In a time system, G may map whole trajectories to a summary value, such as the elapsed time to a first event."@en .
 
 rso:ReferenceMapping a owl:Class ; rdfs:label "reference mapping"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "Specification of T, mapping context to a reference value."@en .
+  skos:definition "Specification of T, mapping context to a reference value."@en ;
+  skos:editorialNote "Mesarovic's goal mapping T is not the time set of a time system; see rso:TimeSetSpecification."@en .
 
 rso:SatisfactionRelationSpecification a owl:Class ; rdfs:label "satisfaction relation specification"@en ;
   rdfs:subClassOf cco:ont00000958 ;
@@ -131,7 +163,8 @@ rso:SatisfactionRelationSpecification a owl:Class ; rdfs:label "satisfaction rel
 
 rso:TraceRecord a owl:Class ; rdfs:label "trace record"@en ;
   rdfs:subClassOf cco:ont00000853 ;
-  skos:definition "Descriptive content recording a trajectory or history, not the process itself."@en .
+  skos:definition "Descriptive content recording a trajectory or history, not the process itself."@en ;
+  skos:editorialNote "In a time system, a trace encodes one tuple of trajectories. A trace over a finite observation interval supports membership only in the relation restricted to that interval, unless the evaluator is told how to extend it."@en .
 
 rso:ObservedTrace a owl:Class ; rdfs:label "observed trace"@en ;
   rdfs:subClassOf rso:TraceRecord ;
@@ -183,6 +216,13 @@ rso:hasCoordinate a owl:ObjectProperty ; rdfs:label "has coordinate"@en ;
   rdfs:domain rso:ModelSignature ; rdfs:range rso:CoordinateDefinition .
 rso:hasValueDomain a owl:ObjectProperty ; rdfs:label "has value domain"@en ;
   rdfs:domain rso:CoordinateDefinition ; rdfs:range rso:ValueDomainSpecification .
+rso:hasTimeSet a owl:ObjectProperty ; rdfs:label "has time set"@en ;
+  rdfs:domain rso:TimeSystemModel ; rdfs:range rso:TimeSetSpecification .
+rso:overTimeSet a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "over time set"@en ;
+  rdfs:domain rso:TrajectoryDomainSpecification ; rdfs:range rso:TimeSetSpecification .
+rso:trajectoryValueDomain a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "trajectory value domain"@en ;
+  rdfs:domain rso:TrajectoryDomainSpecification ; rdfs:range rso:ValueDomainSpecification ;
+  rdfs:comment "The value set A whose time functions form the trajectory domain A^T."@en .
 rso:hasMemberTuple a owl:ObjectProperty ; rdfs:label "has member tuple"@en ;
   rdfs:domain rso:RelationSpecification ; rdfs:range rso:TupleSpecification .
 rso:hasBinding a owl:ObjectProperty ; rdfs:label "has binding"@en ;
@@ -240,6 +280,9 @@ rso:encodedValue a owl:DatatypeProperty ; rdfs:label "encoded value"@en ;
   rdfs:domain rso:CoordinateBinding ; rdfs:range rdfs:Literal .
 rso:formalExpression a owl:DatatypeProperty ; rdfs:label "formal expression"@en ;
   rdfs:domain cco:ont00000958 ; rdfs:range xsd:string .
+rso:encodedValueResource a owl:DatatypeProperty ; rdfs:label "encoded value resource"@en ;
+  rdfs:domain rso:CoordinateBinding ; rdfs:range xsd:anyURI ;
+  rdfs:comment "Locates an external encoding of the value, such as a time-stamped series; its format must be declared."@en .
 
 rso:groundedOccurrence rdfs:subPropertyOf cco:ont00001808 .
 rso:hasInternalPerformer rdfs:comment "Scope-relative designation, not physical parthood and not a proof of closed actor membership."@en .
@@ -250,6 +293,7 @@ rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an exp
 [] a owl:AllDisjointClasses ; owl:members (rso:InputCoordinate rso:OutputCoordinate rso:AuxiliaryStateCoordinate) .
 rso:RelationalSystemModel owl:disjointWith bfo:BFO_0000015, bfo:BFO_0000040 .
 rso:ObservedTrace owl:disjointWith rso:SimulatedTrace .
+rso:TimeSetSpecification owl:disjointWith rso:TrajectoryDomainSpecification .
 [] a owl:AllDisjointClasses ; owl:members (rso:PredictiveRelationSpecification rso:ObservedRelationSpecification rso:PrescribedRelationSpecification) .
 rso:AssessmentOutcome owl:equivalentClass [ a owl:Class ; owl:oneOf (rso:Pass rso:Fail rso:InsufficientEvidence rso:NotApplicable) ] .
 [] a owl:AllDifferent ; owl:distinctMembers (rso:Pass rso:Fail rso:InsufficientEvidence rso:NotApplicable) .
@@ -283,6 +327,16 @@ rso:AssessmentRecord rdfs:subClassOf
 rso:BehaviorBoxSpecification rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:hasContextOrder ; owl:someValuesFrom rso:FeasibilityOrderSpecification ],
   [ a owl:Restriction ; owl:onProperty rso:hasRealizationOrder ; owl:someValuesFrom rso:FeasibilityOrderSpecification ] .
+
+rso:TrajectoryDomainSpecification rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:overTimeSet ; owl:someValuesFrom rso:TimeSetSpecification ],
+  [ a owl:Restriction ; owl:onProperty rso:trajectoryValueDomain ; owl:someValuesFrom rso:ValueDomainSpecification ] .
+rso:TimeSystemModel rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:hasTimeSet ; owl:someValuesFrom rso:TimeSetSpecification ],
+  [ a owl:Restriction ; owl:onProperty rso:hasSignature ; owl:allValuesFrom
+    [ a owl:Class ; owl:intersectionOf (rso:ModelSignature
+      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:allValuesFrom
+        [ a owl:Restriction ; owl:onProperty rso:hasValueDomain ; owl:someValuesFrom rso:TrajectoryDomainSpecification ] ]) ] ] .
 
 rso:TerminalSystemModel rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:hasSignature ; owl:allValuesFrom
