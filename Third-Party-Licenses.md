@@ -1,6 +1,6 @@
 # RSO Third-Party Notices
 
-This inventory covers the RSO core, architecture extension, STPA control-structure view, and train-door example. It identifies the licenses of imported ontology artifacts, not the license of RSO itself. The current RSO ontology drafts do not declare their own license.
+This inventory covers the RSO core, architecture extension, STPA control-structure view, and train-door example. It identifies the licenses of imported ontology artifacts, not the license of RSO itself.
 
 ## Imported ontology dependencies
 
