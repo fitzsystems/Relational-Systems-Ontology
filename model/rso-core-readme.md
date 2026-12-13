@@ -131,7 +131,6 @@ For behavior `b` and context `c`, the conceptual test is **`(G(b), T(c)) ∈ R`*
 > - `P` be the performance domain `(rso:hasPerformanceDomain)`,
 > - `Q` be the reference domain, the set of values a target can take.
 > 
->
 > **A behavior**. Take a behavior `b` to be a trace of room temperature over four time steps. The timed relation allows exactly two such traces:
 >
 > `b₁ = (cold, hot, cold, hot)`
@@ -147,47 +146,47 @@ For behavior `b` and context `c`, the conceptual test is **`(G(b), T(c)) ∈ R`*
 > | --- | --- | --- |
 > | `G` performance mapping | `G : B → P` which gives `p = G(b)` for a behavior `b ∈ B`. | Performance Mapping is the mapping between possible behaviors to possible performances. `G` **reports what happened**. | Number of steps where `a = hot`, e.g. `G(b₁) = 2, G(b₂) = 2` |
 > | `T` reference mapping | `T : C → Q` which gives `r = T(c)` for a context `c ∈ C` | Reference Mapping is the mapping between possible contexts to possible domain values. `T` **decides what is required**. | Required number of hot steps for the context, e.g. `T(occupied) = 3, T(away) = 0` |
-> | `R` satisfaction relation | `R ⊆ P × Q` which gives the set of pairs `(p, r)` that count as satisfactory | Satisfaction relation establishes a subset of the possible combination of performances and references which are satisfactory. `R` **decides whether what happened meets the requirement**. | `(2, 0) ∈ R, (2, 3) ∉ R` |
+> | `R` satisfaction relation | `R ⊆ P × Q` which gives the set of pairs `(p, r)` that count as satisfactory | Satisfaction relation establishes a subset of the possible combination of performances and references which are satisfactory. `R` **decides whether what happened meets the requirement**. | Room is hot for 2 instances whilst `T(away) = 0`, which is included in R (i.e. satisfactory); Room is hot for 2 instances whilst `T(occupied) = 3`, which is not included in R (i.e not satisfactory) |
 >
 > 
-> **The domains:**
-> 
+> **The domains**
 > `rso:hasPerformanceDomain` is `{0, 1, 2, 3, 4}`.
 > `rso:hasContextDomain` is `{occupied, away}`.
 > 
-> The test `(G(b), T(c)) ∈ R`
+> **The test `(G(b), T(c)) ∈ R`**
 > 
-> | Behavior | Context | G(b) | T(c) | In R? |
+> | Behavior | Context | `G(b)` | `T(c)` | In `R`? |
 > | --- | --- | --- | --- | --- |
-> | b₁ | away | 2 | 0 | ✓ satisfies |
-> | b₁ | occupied | 2 | 3 | ✗ fails |
-> | b₂ | occupied | 2 | 3 | ✗ fails |
+> | `b₁` | occupied | 2 | 3 | ✗ fails |
+> | `b₁` | away | 2 | 0 | ✓ satisfies |
+> | `b₂` | occupied | 2 | 3 | ✗ fails |
+> | `b₂` | away | 2 | 0 | ✓ satisfies |
 > 
-> What the example shows
-> 
-> Possible but failing. s₁ is in the relation, so the thermostat really can behave this way, but it fails the goal when the room is occupied. Being in the relation is not the same as being acceptable.
-> Satisfying but impossible. (hot, hot, hot, hot) would give G = 4 and pass in every context. It is not in the relation, so the goal cannot make it happen. Being acceptable is not the same as being possible.
-> Same behavior, different verdict. s₁ passes when the room is empty and fails when it is occupied. The context changes the reference T(c). It does not change the behavior.
-> The three parts are separate.
-> 2 is a performance value. On its own it is neither a pass nor a fail.
-> 3 is a reference value. It is not something anyone observed.
-> Changing R to "within one step of the target", |p − r| ≤ 1, makes (2, 3) pass, with no change to G, T or the thermostat.
+> #### What the example shows #### 
 >
-> Prescriptive goals and model-wide verdicts
+> **Possible but failing**. `b₁` is a possible composite relation, or possible behavior, but it fails the goal when the room is empyt. Being in the relation is not the same as being acceptable.
+> **Satisfying but impossible**. `(hot, hot, hot, hot)` would give `G = 4` and pass in every context, however it is not in the relation, so the goal cannot make it happen. Being acceptable is not the same as being possible.
+> **Same behavior, different verdict.** `b₁` passes when the room is empty and fails when it is occupied. The context changes the reference `T(c)`. It does not change the behavior.
 >
-> Stated as a requirement, the goal becomes an rso:AcceptanceCriterion: "When occupied, the room shall be hot in at least 3 of every 4 steps."
+> Three concepts here that are important:
+> 1) Performance values by themselves indicate neither a pass nor a fail.
+> 2) Reference values are not observed.
+> 3) Changing satisfying behavior with different reference values can lead to different verdicts without any change to Performance or Reference values.
 >
-> A verdict on one trace is not a verdict on the model. To accept the thermostat model in the occupied context, every behavior its predicted relation allows would have to satisfy the criterion. Here both allowed traces give G = 2, so the whole model fails, not just one unlucky run.
+> ### Prescriptive goals and model-wide verdicts ###
 >
-> The fix is to change the system, not the goal. For example, adding hysteresis through an rso:AuxiliaryStateCoordinate (remembering the previous switch state) gives a new relation whose traces can stay hot longer. You then re-evaluate the same (G, T, R) against it.
+> Stated as a requirement, the goal becomes an `rso:AcceptanceCriterion`: "When occupied, the room shall be hot in at least 3 of every 4 steps."
 >
-> Mapping to RSO
+> A verdict on one trace is not a verdict on the model. To accept the thermostat model in the occupied context, every behavior its predicted relation allows would have to satisfy the criterion. Here both allowed traces give `G = 2`, so the whole model fails, not just one unlucky run.
 >
-> rso:GoalSpecification is the whole triple.
-> rso:hasPerformanceMapping points to G (count hot steps).
-> rso:hasReferenceMapping points to T (occupancy to required count).
-> rso:hasSatisfactionRelation points to R (p ≥ r).
-> OWL records all of this. Computing G and T and checking membership in R is work for the relational evaluator, not the ontology.
+> The fix is to change the system, not the goal. For example, adding hysteresis through an `rso:AuxiliaryStateCoordinate` (remembering the previous switch state) gives a new relation whose traces can stay hot longer. You then re-evaluate the same `(G, T, R)` against it.
+>
+> ### Mapping to RSO ###
+>
+> `rso:GoalSpecification` is the whole triple.
+> `rso:hasPerformanceMapping` points to `G` (count hot steps).
+> `rso:hasReferenceMapping` points to `T` (occupancy to required count).
+> `rso:hasSatisfactionRelation` points to `R = { (p, r) : p ≥ r }`.
 
 ## 4. Model, prediction, observation and assessment are not interchangeable
 
