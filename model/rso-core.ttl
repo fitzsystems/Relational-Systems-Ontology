@@ -1,4 +1,6 @@
 # RSO 0.2.0 draft. Replace example.org before production publication.
+# Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
+
 @prefix rso: <https://github.com/fitzsystems/Relational-Systems-Ontology/#> .
 @prefix ex: <https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/examples/rso-train-door-example.ttl#> .
 @prefix bfo: <http://purl.obolibrary.org/obo/> .
