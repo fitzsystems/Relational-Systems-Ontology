@@ -1,8 +1,8 @@
-# RSO 0.2.0 draft. Replace example.org before production publication.
+# RSO 0.2.1 draft.
 # Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
 
-@prefix rso: <https://github.com/fitzsystems/Relational-Systems-Ontology/#> .
-@prefix ex: <https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/examples/rso-train-door-example.ttl#> .
+@prefix rso: <https://fitzgeraldsystems.com/ontology/rso/core#> .
+@prefix ex: <https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door#> .
 @prefix bfo: <http://purl.obolibrary.org/obo/> .
 @prefix cco: <https://www.commoncoreontologies.org/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -11,14 +11,13 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://github.com/fitzsystems/Relational-Systems-Ontology/blob/main/model/rso-core.ttl> a owl:Ontology ;
-  owl:versionIRI <https://example.org/rso/0.2.0> ; owl:versionInfo "0.2.0 draft" ;
+<https://fitzgeraldsystems.com/ontology/rso/core> a owl:Ontology ;
+  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/core/0.2.1> ; owl:versionInfo "0.2.1 draft" ;
   owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.ttl>,
     <https://www.commoncoreontologies.org/2026-08-13/InformationEntityOntology>,
     <https://www.commoncoreontologies.org/2026-08-13/ArtifactOntology> ;
   rdfs:label "Relational Systems Ontology"@en ;
-  dcterms:source "M. D. Mesarovic, General Systems Theory and Its Mathematical Foundation (1967), DTIC AD0659485, sections 1, 2 and 5.",
-    "Mahlum et al., Formal Structures in Systems Ontology towards Air Traffic Management Architectures (2025), NASA/TM-20250010771, sections 2 and 4 and Appendix A." ;
+  dcterms:source "M. D. Mesarovic, General Systems Theory and Its Mathematical Foundation (1967), DTIC AD0659485, sections 1, 2 and 5." ;
   rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Time systems are a specialization in which coordinate value domains are trajectory sets A^T over a declared time set. Validate unique coordinate indices, agreement of signatures and domains, a common time set within a time system, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
 
 # Classes. CCO: 00958 information content; 00853 descriptive; 00965 prescriptive.
@@ -192,17 +191,6 @@ rso:CoordinateGrounding a owl:Class ; rdfs:label "coordinate grounding"@en ;
   rdfs:subClassOf cco:ont00000958 ;
   skos:definition "An interpretation or measurement procedure for a selected coordinate."@en .
 
-rso:GroundedBehaviorOccurrence a owl:Class ; rdfs:label "grounded behavior occurrence"@en ;
-  rdfs:subClassOf bfo:BFO_0000015 ;
-  skos:definition "A physical process realizing a disposition of a material participant. Boundary closure must be checked separately."@en .
-
-rso:BehaviorBoxSpecification a owl:Class ; rdfs:label "behavior box specification"@en ;
-  rdfs:subClassOf rso:RelationSpecification ;
-  skos:definition "A NASA-inspired feasibility relation from ordered contexts to ordered realizations. Order compatibility and specified-output semantics require separate validation."@en .
-
-rso:FeasibilityOrderSpecification a owl:Class ; rdfs:label "feasibility order specification"@en ;
-  rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "Information specifying a preorder for contexts or realizations."@en .
 
 
 # Object and datatype properties.
@@ -265,14 +253,9 @@ rso:hasCoordinateGrounding a owl:ObjectProperty ; rdfs:label "has coordinate gro
   rdfs:domain rso:GroundingSpecification ; rdfs:range rso:CoordinateGrounding .
 rso:groundsCoordinate a owl:ObjectProperty ; rdfs:label "grounds coordinate"@en ;
   rdfs:domain rso:CoordinateGrounding ; rdfs:range rso:CoordinateDefinition .
-rso:hasInternalPerformer a owl:ObjectProperty ; rdfs:label "has internal performer"@en ;
-  rdfs:domain rso:ModelScopeSpecification ; rdfs:range bfo:BFO_0000040 .
 rso:groundedOccurrence a owl:ObjectProperty ; rdfs:label "grounded occurrence"@en ;
-  rdfs:domain rso:ObservedTrace ; rdfs:range rso:GroundedBehaviorOccurrence .
-rso:hasContextOrder a owl:ObjectProperty ; rdfs:label "has context order"@en ;
-  rdfs:domain rso:BehaviorBoxSpecification ; rdfs:range rso:FeasibilityOrderSpecification .
-rso:hasRealizationOrder a owl:ObjectProperty ; rdfs:label "has realization order"@en ;
-  rdfs:domain rso:BehaviorBoxSpecification ; rdfs:range rso:FeasibilityOrderSpecification .
+  rdfs:domain rso:ObservedTrace ; rdfs:range bfo:BFO_0000015 ;
+  rdfs:comment "The process that an observed trace records. Records the occurrence, not a claim about which dispositions it realizes."@en .
 rso:expressionLanguage a owl:ObjectProperty ; rdfs:label "expression language"@en ;
   rdfs:domain cco:ont00000958 ; rdfs:range rso:ExpressionLanguage ;
   rdfs:comment "Declares how the subject's rso:formalExpression is to be read by an evaluator."@en .
@@ -287,7 +270,6 @@ rso:encodedValueResource a owl:DatatypeProperty ; rdfs:label "encoded value reso
   rdfs:comment "Locates an external encoding of the value, such as a time-stamped series; its format must be declared."@en .
 
 rso:groundedOccurrence rdfs:subPropertyOf cco:ont00001808 .
-rso:hasInternalPerformer rdfs:comment "Scope-relative designation, not physical parthood and not a proof of closed actor membership."@en .
 rso:hasMemberTuple rdfs:comment "Positive membership only. Use separate relation specifications for distinct membership semantics."@en .
 rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an expression language with rso:expressionLanguage before using an evaluator; undeclared expressions are not evaluated."@en .
 
@@ -326,9 +308,6 @@ rso:GoalSpecification rdfs:subClassOf
 rso:AssessmentRecord rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:usesCriterion ; owl:someValuesFrom rso:AcceptanceCriterion ],
   [ a owl:Restriction ; owl:onProperty rso:hasOutcome ; owl:someValuesFrom rso:AssessmentOutcome ] .
-rso:BehaviorBoxSpecification rdfs:subClassOf
-  [ a owl:Restriction ; owl:onProperty rso:hasContextOrder ; owl:someValuesFrom rso:FeasibilityOrderSpecification ],
-  [ a owl:Restriction ; owl:onProperty rso:hasRealizationOrder ; owl:someValuesFrom rso:FeasibilityOrderSpecification ] .
 
 rso:TrajectoryDomainSpecification rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:overTimeSet ; owl:someValuesFrom rso:TimeSetSpecification ],
@@ -347,6 +326,3 @@ rso:TerminalSystemModel rdfs:subClassOf
       [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:OutputCoordinate ]
       [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:allValuesFrom
         [ a owl:Class ; owl:unionOf (rso:InputCoordinate rso:OutputCoordinate) ] ]) ] ] .
-rso:GroundedBehaviorOccurrence rdfs:subClassOf
-  [ a owl:Restriction ; owl:onProperty bfo:BFO_0000055 ; owl:someValuesFrom bfo:BFO_0000016 ],
-  [ a owl:Restriction ; owl:onProperty bfo:BFO_0000057 ; owl:someValuesFrom bfo:BFO_0000040 ] .

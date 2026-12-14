@@ -196,7 +196,7 @@ For behavior `b` and context `c`, the conceptual test is **`(G(b), T(c)) ∈ R`*
 
 ## 5. Optional grounding in the physical world
 
-`rso:GroundingSpecification` and `rso:CoordinateGrounding` state how a modeled coordinate is interpreted or measured. An `rso:ObservedTrace` may reference a `rso:GroundedBehaviorOccurrence`, a BFO process, using `rso:groundedOccurrence`. This keeps a **record of an occurrence** distinct from the **occurrence itself**, and both distinct from a **relation specification**. Physical grounding is optional: the relational model remains meaningful before an implementation exists. Grounding does not by itself demonstrate that all relevant physical participants, boundaries or conditions have been captured.
+`rso:GroundingSpecification` and `rso:CoordinateGrounding` state how a modeled coordinate is interpreted or measured. An `rso:ObservedTrace` may reference the BFO process it records using `rso:groundedOccurrence`. This keeps a **record of an occurrence** distinct from the **occurrence itself**, and both distinct from a **relation specification**. Physical grounding is optional: the relational model remains meaningful before an implementation exists. Grounding does not by itself demonstrate that all relevant physical participants, boundaries or conditions have been captured.
 
 ## 6. What the ontology does and does not establish
 

@@ -15,7 +15,7 @@ This inventory covers the RSO core, architecture extension, STPA control-structu
 ## References and tools that are not imported dependencies
 
 - The Systems Attribute Ontology (SAO) is a design reference. Its public upstream repository is GPL-3.0-licensed, but the RSO architecture extension imports RSO Core, not SAO.
-- The NASA report, SysML v2 specification, and STPA Handbook inform the design but are not imported or bundled. See [REFERENCES.md](REFERENCES.md).
+- The SysML v2 specification and STPA Handbook inform the design, and the NASA report is background reading. None of them is imported or bundled. See [REFERENCES.md](REFERENCES.md).
 - The separate RSO Modeler VS Code extension uses the VS Code host API and declares no runtime npm dependencies.
 
 For a release, keep these notices separate from the `LICENSE` file that states RSO’s own terms. If distributing copies of dependency artifacts, include their applicable notices and license materials.

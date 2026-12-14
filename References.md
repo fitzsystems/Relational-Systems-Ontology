@@ -6,11 +6,11 @@ IEEE-style bibliography for the RSO ontology package and its companion Modeler. 
 
 [1] M. D. Mesarovic, “General systems theory and its mathematical foundation,” prepared for the IEEE Systems Science and Cybernetics Conf., Boston, MA, USA, Oct. 11–13, 1967, DTIC accession no. AD0659485. [DTIC record](https://apps.dtic.mil/sti/citations/AD0659485). **RSO use:** relational system models, terminal input–output models, and goal specifications.
 
-[2] ISO and IEC, *Information Technology: Top-Level Ontologies (TLO), Part 2: Basic Formal Ontology (BFO)*, ISO/IEC 21838-2:2021, Nov. 2021. [ISO standard](https://www.iso.org/standard/74572.html); [BFO 2020 ontology distribution](https://github.com/BFO-ontology/BFO-2020). **RSO use:** upper-level categories for information content, material entities, dispositions, and processes.
+[2] ISO and IEC, *Information Technology: Top-Level Ontologies (TLO), Part 2: Basic Formal Ontology (BFO)*, ISO/IEC 21838-2:2021, Nov. 2021. [ISO standard](https://www.iso.org/standard/74572.html); [BFO 2020 ontology distribution](https://github.com/BFO-ontology/BFO-2020). **RSO use:** upper-level categories for information content, material entities, and processes.
 
 [3] Common Core Ontologies, *Common Core Ontologies*, ver. 2.2. [Release repository](https://github.com/CommonCoreOntology/CommonCoreOntologies/releases). **RSO use:** information-content and artifact vocabulary.
 
-[4] M. Mahlum, S. Jarvis, N. Niu, A. Aguinaldo, A. Hicks, and I. Levitt, *Formal Structures in Systems Ontology towards Air Traffic Management Architectures*, NASA/TM-20250010771, Nov. 2025. [NASA technical report](https://ntrs.nasa.gov/citations/20250010771). **RSO use:** optional performer–disposition–process grounding.
+[4] M. Mahlum, S. Jarvis, N. Niu, A. Aguinaldo, A. Hicks, and I. Levitt, *Formal Structures in Systems Ontology towards Air Traffic Management Architectures*, NASA/TM-20250010771, Nov. 2025. [NASA technical report](https://ntrs.nasa.gov/citations/20250010771). **RSO use:** background reading only. RSO does not use its vocabulary.
 
 ## Architecture, modeling, and safety analysis
 

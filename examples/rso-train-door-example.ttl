@@ -1,16 +1,16 @@
-@prefix stpa: <https://example.org/rso/stpa#> .
-@prefix arch: <https://example.org/rso/architecture#> .
-@prefix rso: <https://example.org/rso#> .
+@prefix stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#> .
+@prefix arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#> .
+@prefix rso: <https://fitzgeraldsystems.com/ontology/rso/core#> .
 @prefix cco: <https://www.commoncoreontologies.org/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix ex: <https://example.org/rso/examples/stpa-door#> .
+@prefix ex: <https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://example.org/rso/examples/stpa-door> a owl:Ontology ;
-  owl:imports <https://example.org/rso/stpa> ;
+<https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door> a owl:Ontology ;
+  owl:imports <https://fitzgeraldsystems.com/ontology/rso/architecture> ;
   rdfs:comment "Hypothetical design fixture only. No installation, test result, hazard conclusion or rail safety requirement is asserted."@en .
 
 ex:DoorDesign a arch:ArchitectureDefinition .

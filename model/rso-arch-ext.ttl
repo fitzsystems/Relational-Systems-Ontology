@@ -1,17 +1,17 @@
-# RSO architecture and optional STPA control-structure view, draft 0.2.0.
+# RSO architecture and optional STPA control-structure view, draft 0.2.1.
 # Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
 # Replaces model/rso-arch-ext.ttl and model/rso-stpa-view.ttl.
-# Resolve https://example.org/rso/architecture to this file locally.
-# Resolve https://example.org/rso to model/rso-core.ttl locally.
-# Migrate imports of https://example.org/rso/stpa to https://example.org/rso/architecture.
+# Resolve https://fitzgeraldsystems.com/ontology/rso/architecture to this file locally.
+# Resolve https://fitzgeraldsystems.com/ontology/rso/core to model/rso-core.ttl locally.
+# Migrate imports of https://fitzgeraldsystems.com/ontology/rso/stpa to https://fitzgeraldsystems.com/ontology/rso/architecture.
 # The architecture and STPA vocabulary IRIs are unchanged.
 # Run SHACL on the authored graph with schema declarations available,
 # not on OWL-generated anonymous fillers. Use this file as the shapes graph.
 # STPA shapes target STPA instances; no STPA view is required for architecture-only models.
 # The relational evaluator is separate and is not implemented by this file.
 
-@prefix a: <https://example.org/rso/architecture#> .
-@prefix rso: <https://example.org/rso#> .
+@prefix a: <https://fitzgeraldsystems.com/ontology/rso/architecture#> .
+@prefix rso: <https://fitzgeraldsystems.com/ontology/rso/core#> .
 @prefix cco: <https://www.commoncoreontologies.org/> .
 @prefix bfo: <http://purl.obolibrary.org/obo/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -19,14 +19,14 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix stpa: <https://example.org/rso/stpa#> .
-@prefix arch: <https://example.org/rso/architecture#> .
+@prefix stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#> .
+@prefix arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
-<https://example.org/rso/architecture> a owl:Ontology ;
-  owl:versionIRI <https://example.org/rso/architecture/0.2.0> ;
-  owl:versionInfo "0.2.0 draft" ;
-  owl:imports <https://example.org/rso> ;
+<https://fitzgeraldsystems.com/ontology/rso/architecture> a owl:Ontology ;
+  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/architecture/0.2.1> ;
+  owl:versionInfo "0.2.1 draft" ;
+  owl:imports <https://fitzgeraldsystems.com/ontology/rso/core> ;
   rdfs:label "RSO architecture and STPA control-structure view"@en ;
   dcterms:source "Leveson and Thomas, STPA Handbook, MIT-STAMP-001 (2018), chapter 2, step 2" ;
   rdfs:comment "SAO-inspired architecture vocabulary, not an import of SAO. Architecture specifications do not assert physical implementation or occurrence. SHACL checks authored structure; transfer equivalence, semantic preservation and behavior require external evaluation."@en,
@@ -124,8 +124,8 @@ a:ConnectionDefinitionShape a sh:NodeShape ;
   sh:property [ sh:path a:connectionScope ; sh:class a:ArchitectureDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path a:joinsEndpoint ; sh:class a:EndpointDefinition ; sh:minCount 2 ] ;
   sh:sparql [ sh:message "Each endpoint must belong to a usage in the connection scope; a subsystem usage must expose a boundary endpoint." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:connectionScope ?scope ; a:joinsEndpoint ?e .
 FILTER NOT EXISTS { ?e a:endpointOf/a:inArchitecture ?scope . }
 } UNION {
@@ -140,14 +140,14 @@ a:ExchangeDefinitionShape a sh:NodeShape ;
   sh:property [ sh:path a:transferMode ; sh:class a:TransferModeDescription ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path a:hasParticipation ; sh:class a:ExchangeParticipation ; sh:minCount 2 ] ;
   sh:sparql [ sh:message "Every participant must use an endpoint joined by the exchange connection." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:onConnection ?c ; a:hasParticipation/a:participatingEndpoint ?e .
 FILTER NOT EXISTS { ?c a:joinsEndpoint ?e . } } }
 """ ] ;
   sh:sparql [ sh:message "An exchange must involve at least two distinct endpoint nodes." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { FILTER NOT EXISTS { $this a:hasParticipation/a:participatingEndpoint ?e1, ?e2 . FILTER (?e1 != ?e2) } } }
 """ ] .
 
@@ -156,14 +156,14 @@ a:ExchangeParticipationShape a sh:NodeShape ;
   sh:property [ sh:path a:participatingEndpoint ; sh:class a:EndpointDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path a:assignedRole ; sh:class a:ExchangeRole ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:sparql [ sh:message "The endpoint contract must explicitly permit the assigned role." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:participatingEndpoint ?e ; a:assignedRole ?role .
 FILTER NOT EXISTS { ?e a:hasContract/a:permitsRole ?role . } } }
 """ ] ;
   sh:sparql [ sh:message "A participation must belong to exactly one exchange." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { FILTER NOT EXISTS { ?ex a:hasParticipation $this . }
 } UNION {
 ?ex1 a:hasParticipation $this . ?ex2 a:hasParticipation $this . FILTER (?ex1 != ?ex2) } }
@@ -174,8 +174,8 @@ a:EndpointDelegationShape a sh:NodeShape ;
   sh:property [ sh:path a:exposedEndpoint ; sh:class a:BoundaryEndpointDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path a:internalEndpoint ; sh:class a:EndpointDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:sparql [ sh:message "The target must be an endpoint of a usage inside the exposed endpoint subsystem architecture, not the exposed endpoint itself." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:exposedEndpoint ?outer ; a:internalEndpoint ?inner .
 FILTER (?outer = ?inner || NOT EXISTS { ?outer a:endpointOf/a:internalArchitecture ?scope . ?inner a:endpointOf/a:inArchitecture ?scope . }) } }
 """ ] .
@@ -190,8 +190,8 @@ a:ExchangeUseInCompositionShape a sh:NodeShape ;
     [ sh:property [ sh:path a:transferRelation ; sh:class a:TransferRelationSpecification ; sh:minCount 1 ; sh:maxCount 1 ] ; sh:property [ sh:path a:identityTransfer ; sh:maxCount 0 ] ]
   ) ;
   sh:sparql [ sh:message "Every participation in the exchange must have an explicit binding, and each binding must belong to that exchange." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:usesExchange/a:hasParticipation ?part .
 FILTER NOT EXISTS { $this a:hasExchangeBinding/a:bindsParticipation ?part . }
 } UNION {
@@ -199,8 +199,8 @@ $this a:hasExchangeBinding/a:bindsParticipation ?part .
 FILTER NOT EXISTS { $this a:usesExchange/a:hasParticipation ?part . } } }
 """ ] ;
   sh:sparql [ sh:message "Each bound relation must be an operand of the composition using this exchange." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { ?composition a:compositionExchangeUse $this .
 $this a:hasExchangeBinding/a:bindsOperandRelation ?operand .
 FILTER NOT EXISTS { ?composition rso:hasOperandRelation ?operand . } } }
@@ -213,8 +213,8 @@ a:ExchangeCoordinateBindingShape a sh:NodeShape ;
   sh:property [ sh:path a:bindsModelCoordinate ; sh:class rso:CoordinateDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path a:bindingInterpretation ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:sparql [ sh:message "The coordinate must be declared in the bound operand relation signature." ; sh:select """
-PREFIX a: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:bindsOperandRelation ?rel ; a:bindsModelCoordinate ?coord .
 FILTER NOT EXISTS { ?rel rso:relationSignature/rso:hasCoordinate ?coord . } } }
 """ ] .
@@ -271,27 +271,27 @@ stpa:ControlStructureViewShape a sh:NodeShape ;
   sh:property [ sh:path stpa:hasRoleAssignment ; sh:class stpa:ControlRoleAssignment ; sh:minCount 2 ] ;
   sh:property [ sh:path stpa:hasLoop ; sh:class stpa:ControlLoopSpecification ; sh:minCount 1 ] ;
   sh:sparql [ sh:message "Each role assignment must refer to a usage in a covered architecture." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:hasRoleAssignment/stpa:assignedUsage ?usage . FILTER NOT EXISTS { $this stpa:coversArchitecture ?a . ?usage arch:inArchitecture ?a . } }
 """ ] ;
   sh:sparql [ sh:message "Each loop controller and controlled process must be assigned in this view." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:hasLoop/(stpa:controller|stpa:controlledProcess) ?role . FILTER NOT EXISTS { $this stpa:hasRoleAssignment ?role . } }
 """ ] ;
   sh:sparql [ sh:message "Each loop segment must use an exchange in a covered architecture." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:hasLoop/(stpa:controlSegment|stpa:feedbackSegment)/stpa:usesExchange ?ex . FILTER NOT EXISTS { $this stpa:coversArchitecture ?a . ?ex arch:onConnection/arch:connectionScope ?a . } }
 """ ] ;
   sh:sparql [ sh:message "Every segment endpoint must be on a usage with a role assignment in this view." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:hasLoop/(stpa:controlSegment|stpa:feedbackSegment)/(stpa:sourceParticipation|stpa:targetParticipation)/arch:participatingEndpoint/arch:endpointOf ?u . FILTER NOT EXISTS { $this stpa:hasRoleAssignment/stpa:assignedUsage ?u . } }
 """ ] .
 
@@ -306,21 +306,21 @@ stpa:ControlLoopSpecificationShape a sh:NodeShape ;
   sh:property [ sh:path stpa:controlSegment ; sh:class stpa:ControlActionPath ; sh:minCount 1 ] ;
   sh:property [ sh:path stpa:feedbackSegment ; sh:class stpa:FeedbackPath ; sh:minCount 0 ] ;
   sh:sparql [ sh:message "Record at least one feedback segment or an explicit feedback gap." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { FILTER NOT EXISTS { $this stpa:feedbackSegment ?f . } FILTER NOT EXISTS { $this stpa:feedbackGap ?g . FILTER(STRLEN(STR(?g)) > 0) } }
 """ ] ;
   sh:sparql [ sh:message "At least one control segment must originate at the controller usage." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { FILTER NOT EXISTS { $this stpa:controller/stpa:assignedUsage ?u ; stpa:controlSegment/stpa:sourceParticipation/arch:participatingEndpoint/arch:endpointOf ?u . } }
 """ ] ;
   sh:sparql [ sh:message "If feedback segments are modeled, at least one must reach the controller usage." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:feedbackSegment ?f . FILTER NOT EXISTS { $this stpa:controller/stpa:assignedUsage ?u ; stpa:feedbackSegment/stpa:targetParticipation/arch:participatingEndpoint/arch:endpointOf ?u . } }
 """ ] .
 
@@ -330,9 +330,9 @@ stpa:ControlPathSegmentShape a sh:NodeShape ;
   sh:property [ sh:path stpa:sourceParticipation ; sh:class arch:ExchangeParticipation ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path stpa:targetParticipation ; sh:class arch:ExchangeParticipation ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:sparql [ sh:message "Use distinct producer and consumer participations on the same exchange, at distinct endpoints." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:usesExchange ?ex ; stpa:sourceParticipation ?src ; stpa:targetParticipation ?dst . FILTER NOT EXISTS { ?ex arch:hasParticipation ?src, ?dst . ?src arch:assignedRole arch:Producer ; arch:participatingEndpoint ?a . ?dst arch:assignedRole arch:Consumer ; arch:participatingEndpoint ?b . FILTER(?src != ?dst && ?a != ?b) } }
 """ ] .
 
@@ -343,9 +343,9 @@ stpa:ProcessStateCorrespondenceShape a sh:NodeShape ;
   sh:property [ sh:path stpa:processStateRelation ; sh:class rso:RelationSpecification ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:property [ sh:path stpa:processStateCoordinate ; sh:class rso:CoordinateDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
   sh:sparql [ sh:message "Estimate and process-state coordinates must be distinct and belong to their declared relation signatures." ; sh:select """
-PREFIX stpa: <https://example.org/rso/stpa#>
-PREFIX arch: <https://example.org/rso/architecture#>
-PREFIX rso: <https://example.org/rso#>
+PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
+PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { $this stpa:estimateRelation ?er ; stpa:estimateCoordinate ?e ; stpa:processStateRelation ?pr ; stpa:processStateCoordinate ?p . FILTER(?e = ?p || NOT EXISTS { ?er rso:relationSignature/rso:hasCoordinate ?e . ?pr rso:relationSignature/rso:hasCoordinate ?p . }) }
 """ ] .
 
