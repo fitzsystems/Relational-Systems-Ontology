@@ -1,0 +1,121 @@
+# Publishes one RSO module version to fitzgeraldsystems.com when you push a tag.
+#
+# Tag format:  <module>-v<major>.<minor>.<patch>
+#   core-v0.2.0   -> model/rso-core.ttl       -> /ontology/rso/model/rso-core/0.2.0/rso-core.ttl
+#   arch-v0.2.0   -> model/rso-arch-ext.ttl   -> /ontology/rso/model/rso-arch-ext/0.2.0/rso-arch-ext.ttl
+#   stpa-v0.1.0   -> model/rso-stpa-view.ttl  -> /ontology/rso/model/rso-stpa-view/0.1.0/rso-stpa-view.ttl
+#
+# Repository secrets required (Settings > Secrets and variables > Actions):
+#   FTP_HOST      server hostname from cPanel (e.g. the "FTP server" shown under FTP Accounts)
+#   FTP_USER      FTP account whose home directory is public_html/ontology
+#   FTP_PASSWORD  that account's password
+
+name: Publish ontology release
+
+on:
+  push:
+    tags:
+      - 'core-v*'
+      - 'arch-v*'
+      - 'stpa-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-ontology
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      SITE_BASE: https://fitzgeraldsystems.com/ontology/rso
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v4
+
+      - name: Work out module and version from the tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          MODULE="${TAG%%-v*}"
+          VERSION="${TAG#*-v}"
+          case "$MODULE" in
+            core) FOLDER=rso-core ;;
+            arch) FOLDER=rso-arch-ext ;;
+            stpa) FOLDER=rso-stpa-view ;;
+            *) echo "::error::Unknown module '$MODULE' in tag $TAG"; exit 1 ;;
+          esac
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version '$VERSION' in tag $TAG is not major.minor.patch"; exit 1
+          fi
+          if [[ ! -f "model/${FOLDER}.ttl" ]]; then
+            echo "::error::model/${FOLDER}.ttl not found in the tagged commit"; exit 1
+          fi
+          {
+            echo "MODULE=$MODULE"
+            echo "VERSION=$VERSION"
+            echo "FOLDER=$FOLDER"
+            echo "REMOTE_DIR=rso/model/$FOLDER/$VERSION"
+          } >> "$GITHUB_ENV"
+          echo "Publishing $MODULE $VERSION from model/${FOLDER}.ttl"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install checker dependencies
+        run: pip install rdflib
+
+      - name: Check the release
+        run: >
+          python scripts/check_release.py
+          --file "model/${FOLDER}.ttl"
+          --module "$MODULE"
+          --version "$VERSION"
+          --htaccess site/ontology/.htaccess
+          --base "$SITE_BASE"
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Refuse to overwrite a released version
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          # Fail fast if we cannot log in at all.
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" \
+            -e "set ftp:ssl-force true; set ssl:verify-certificate yes; cls -1 .; bye" > /dev/null
+          # Now check whether this version is already on the server.
+          if lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" \
+               -e "set ftp:ssl-force true; set ssl:verify-certificate yes; cls -1 $REMOTE_DIR/$FOLDER.ttl; bye" \
+               > /dev/null 2>&1; then
+            echo "::error::$MODULE $VERSION is already published. Released versions are never overwritten; release a new version instead."
+            exit 1
+          fi
+
+      - name: Upload the module and .htaccess
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
+            set ftp:ssl-force true;
+            set ssl:verify-certificate yes;
+            mkdir -p -f $REMOTE_DIR;
+            put model/$FOLDER.ttl -o $REMOTE_DIR/$FOLDER.ttl;
+            put site/ontology/.htaccess -o .htaccess;
+            bye"
+
+      - name: Verify the live IRIs
+        run: |
+          sleep 5
+          curl -fsSL -H "Accept: text/turtle" "$SITE_BASE/$MODULE/$VERSION" -o /tmp/live.ttl
+          cmp /tmp/live.ttl "model/${FOLDER}.ttl"
+          echo "Version IRI serves the released file: $SITE_BASE/$MODULE/$VERSION"
+          LATEST=$(curl -s -o /dev/null -w '%{redirect_url}' "$SITE_BASE/$MODULE")
+          echo "Ontology IRI $SITE_BASE/$MODULE now redirects to: $LATEST"
