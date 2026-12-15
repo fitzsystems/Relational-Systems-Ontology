@@ -1,12 +1,18 @@
 # Publishes one RSO module version to fitzgeraldsystems.com when you push a tag.
 #
-# Tag format:  <module>-v<major>.<minor>.<patch>
-#   core-v0.2.0   -> model/rso-core.ttl       -> /ontology/rso/model/rso-core/0.2.0/rso-core.ttl
-#   arch-v0.2.0   -> model/rso-arch-ext.ttl   -> /ontology/rso/model/rso-arch-ext/0.2.0/rso-arch-ext.ttl
-#   stpa-v0.1.0   -> model/rso-stpa-view.ttl  -> /ontology/rso/model/rso-stpa-view/0.1.0/rso-stpa-view.ttl
+# Tag format:  <module>-v<major>.<minor>.<patch>   (module = IRI segment)
+#   core-v0.2.1          -> model/rso-core.ttl      -> /ontology/rso/model/rso-core/0.2.1/rso-core.ttl
+#   architecture-v0.2.2  -> model/rso-arch-ext.ttl  -> /ontology/rso/model/rso-arch-ext/0.2.2/rso-arch-ext.ttl
+#   stpa-v0.1.0          -> model/rso-stpa-view.ttl -> /ontology/rso/model/rso-stpa-view/0.1.0/rso-stpa-view.ttl
+#
+# Each run also uploads site/ontology/.htaccess (with 'latest' lines for
+# unreleased modules held back; see scripts/merge_htaccess.py) and
+# LICENSE.md as /ontology/rso/license.md.
+#
+# Test locally before tagging:  scripts/test_release.sh
 #
 # Repository secrets required (Settings > Secrets and variables > Actions):
-#   FTP_HOST      server hostname from cPanel (e.g. the "FTP server" shown under FTP Accounts)
+#   FTP_HOST      server hostname from cPanel (FTP Accounts > Configure FTP Client)
 #   FTP_USER      FTP account whose home directory is public_html/ontology
 #   FTP_PASSWORD  that account's password
 
@@ -16,7 +22,7 @@ on:
   push:
     tags:
       - 'core-v*'
-      - 'arch-v*'
+      - 'architecture-v*'
       - 'stpa-v*'
 
 permissions:
@@ -31,6 +37,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_BASE: https://fitzgeraldsystems.com/ontology/rso
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
     steps:
       - name: Check out the tagged commit
         uses: actions/checkout@v4
@@ -41,9 +50,9 @@ jobs:
           MODULE="${TAG%%-v*}"
           VERSION="${TAG#*-v}"
           case "$MODULE" in
-            core) FOLDER=rso-core ;;
-            arch) FOLDER=rso-arch-ext ;;
-            stpa) FOLDER=rso-stpa-view ;;
+            core)         FOLDER=rso-core ;;
+            architecture) FOLDER=rso-arch-ext ;;
+            stpa)         FOLDER=rso-stpa-view ;;
             *) echo "::error::Unknown module '$MODULE' in tag $TAG"; exit 1 ;;
           esac
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -80,35 +89,45 @@ jobs:
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      - name: Refuse to overwrite a released version
-        env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      - name: Read what is on the server
         run: |
+          LFTP_SET="set ftp:ssl-force true; set ssl:verify-certificate yes"
           # Fail fast if we cannot log in at all.
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" \
-            -e "set ftp:ssl-force true; set ssl:verify-certificate yes; cls -1 .; bye" > /dev/null
-          # Now check whether this version is already on the server.
-          if lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" \
-               -e "set ftp:ssl-force true; set ssl:verify-certificate yes; cls -1 $REMOTE_DIR/$FOLDER.ttl; bye" \
-               > /dev/null 2>&1; then
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$LFTP_SET; cls -1 .; bye" > /dev/null
+          # Every published file under rso/model (empty if none yet).
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$LFTP_SET; find rso/model; bye" \
+            > /tmp/server-files.txt 2>/dev/null || true
+          # The live .htaccess (empty if none yet).
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$LFTP_SET; get .htaccess -o /tmp/server.htaccess; bye" \
+            2>/dev/null || : > /tmp/server.htaccess
+          echo "Published module files:"; grep '\.ttl$' /tmp/server-files.txt || echo "  (none)"
+
+      - name: Refuse to overwrite a released version
+        run: |
+          if grep -qx "\(\./\)\?$REMOTE_DIR/$FOLDER.ttl" /tmp/server-files.txt; then
             echo "::error::$MODULE $VERSION is already published. Released versions are never overwritten; release a new version instead."
             exit 1
           fi
 
-      - name: Upload the module and .htaccess
-        env:
-          FTP_HOST: ${{ secrets.FTP_HOST }}
-          FTP_USER: ${{ secrets.FTP_USER }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      - name: Build the .htaccess to upload
+        run: |
+          python scripts/merge_htaccess.py \
+            --repo site/ontology/.htaccess \
+            --server /tmp/server.htaccess \
+            --server-files /tmp/server-files.txt \
+            --released "$MODULE" \
+            --out /tmp/upload.htaccess
+          grep 'R=303' /tmp/upload.htaccess
+
+      - name: Upload the module, .htaccess and licence
         run: |
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
             set ftp:ssl-force true;
             set ssl:verify-certificate yes;
             mkdir -p -f $REMOTE_DIR;
             put model/$FOLDER.ttl -o $REMOTE_DIR/$FOLDER.ttl;
-            put site/ontology/.htaccess -o .htaccess;
+            put LICENSE.md -o rso/license.md;
+            put /tmp/upload.htaccess -o .htaccess;
             bye"
 
       - name: Verify the live IRIs
@@ -119,3 +138,4 @@ jobs:
           echo "Version IRI serves the released file: $SITE_BASE/$MODULE/$VERSION"
           LATEST=$(curl -s -o /dev/null -w '%{redirect_url}' "$SITE_BASE/$MODULE")
           echo "Ontology IRI $SITE_BASE/$MODULE now redirects to: $LATEST"
+          curl -fsS -o /dev/null "$SITE_BASE/license.md" && echo "Licence is live: $SITE_BASE/license.md"

@@ -6,18 +6,22 @@
 #    edit it on the server, or the next release will overwrite your edit)
 #
 # Public IRIs (use these in the .ttl files):
-#   https://fitzgeraldsystems.com/ontology/rso/core          ontology IRI
-#   https://fitzgeraldsystems.com/ontology/rso/core/0.2.0    version IRI
-#   https://fitzgeraldsystems.com/ontology/rso/core#Term     terms
-#   (same pattern for /rso/arch and, later, /rso/stpa)
+#   https://fitzgeraldsystems.com/ontology/rso/core                  ontology IRI
+#   https://fitzgeraldsystems.com/ontology/rso/core/0.2.1            version IRI
+#   https://fitzgeraldsystems.com/ontology/rso/core#Term             terms
+#   https://fitzgeraldsystems.com/ontology/rso/architecture          (same pattern)
+#   https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door    example
+#   https://fitzgeraldsystems.com/ontology/rso/license.md            licence (dcterms:license)
 #
 # Storage layout (never part of the IRIs):
 #   rso/model/<module-folder>/<version>/<module-folder>.ttl
 #   rso/examples/<file>.ttl
 #
 # Releasing a new module version:
-#   1. Update that module's "latest" line in section 1 and commit
+#   1. Set that module's "latest" line in section 1 to the new version, commit
 #   2. Push a tag such as core-v0.3.0; the workflow does the rest
+#   Lines for modules not released yet are held back automatically at upload
+#   time (scripts/merge_htaccess.py), so always write the real target version.
 #   Never edit or delete a released version folder.
 # =====================================================================
 
@@ -26,6 +30,8 @@ Options -Indexes
 
 AddType text/turtle .ttl
 AddCharset utf-8 .ttl
+AddType text/markdown .md
+AddCharset utf-8 .md
 
 <IfModule mod_headers.c>
   <FilesMatch "\.ttl$">
@@ -37,18 +43,22 @@ AddCharset utf-8 .ttl
 RewriteEngine On
 RewriteBase /ontology/
 
+# --- 0. Old short name for the architecture module (permanent redirect)
+RewriteRule ^rso/arch(/.*)?$  rso/architecture$1  [R=301,L]
+
 # --- 1. Ontology IRI -> latest version of each module (303 redirect) ---
-RewriteRule ^rso/core/?$  rso/core/0.2.0  [R=303,L]
-RewriteRule ^rso/arch/?$  rso/arch/0.2.0  [R=303,L]
-# RewriteRule ^rso/stpa/?$  rso/stpa/0.1.0  [R=303,L]
+RewriteRule ^rso/core/?$          rso/core/0.2.1          [R=303,L]
+RewriteRule ^rso/architecture/?$  rso/architecture/0.2.2  [R=303,L]
+# RewriteRule ^rso/stpa/?$          rso/stpa/0.1.0          [R=303,L]
 
 # --- 2. Version IRI -> the stored file --------------------------------
-RewriteRule ^rso/core/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-core/$1/rso-core.ttl          [L]
-RewriteRule ^rso/arch/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-arch-ext/$1/rso-arch-ext.ttl  [L]
-# RewriteRule ^rso/stpa/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-stpa-view/$1/rso-stpa-view.ttl [L]
+RewriteRule ^rso/core/([0-9]+\.[0-9]+\.[0-9]+)/?$          rso/model/rso-core/$1/rso-core.ttl          [L]
+RewriteRule ^rso/architecture/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-arch-ext/$1/rso-arch-ext.ttl  [L]
+# RewriteRule ^rso/stpa/([0-9]+\.[0-9]+\.[0-9]+)/?$          rso/model/rso-stpa-view/$1/rso-stpa-view.ttl [L]
 
 # --- 3. Examples -------------------------------------------------------
-RewriteRule ^rso/examples/train-door/?$  rso/examples/rso-train-door-example.ttl  [L]
+RewriteRule ^rso/examples/stpa-door/?$   rso/examples/rso-train-door-example.ttl  [L]
+RewriteRule ^rso/examples/train-door/?$  rso/examples/stpa-door                   [R=301,L]
 
 # --- 4. Convenience: storage folder URLs return the file instead of 403
 RewriteRule ^rso/model/(rso-[a-z-]+)/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/$1/$2/$1.ttl  [L]

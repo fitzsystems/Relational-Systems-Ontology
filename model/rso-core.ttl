@@ -18,6 +18,8 @@
     <https://www.commoncoreontologies.org/2026-08-13/ArtifactOntology> ;
   rdfs:label "Relational Systems Ontology"@en ;
   dcterms:source "M. D. Mesarovic, General Systems Theory and Its Mathematical Foundation (1967), DTIC AD0659485, sections 1, 2 and 5." ;
+  dcterms:license <https://fitzgeraldsystems.com/ontology/rso/license.md> ;
+  dcterms:rightsHolder "Terry Fitzgerald" ;
   rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Time systems are a specialization in which coordinate value domains are trajectory sets A^T over a declared time set. Validate unique coordinate indices, agreement of signatures and domains, a common time set within a time system, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
 
 # Classes. CCO: 00958 information content; 00853 descriptive; 00965 prescriptive.

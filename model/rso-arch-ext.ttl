@@ -1,4 +1,4 @@
-# RSO architecture and optional STPA control-structure view, draft 0.2.1.
+# RSO architecture and optional STPA control-structure view, draft 0.2.2.
 # Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
 # Replaces model/rso-arch-ext.ttl and model/rso-stpa-view.ttl.
 # Resolve https://fitzgeraldsystems.com/ontology/rso/architecture to this file locally.
@@ -24,9 +24,11 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://fitzgeraldsystems.com/ontology/rso/architecture> a owl:Ontology ;
-  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/architecture/0.2.1> ;
-  owl:versionInfo "0.2.1 draft" ;
-  owl:imports <https://fitzgeraldsystems.com/ontology/rso/core> ;
+  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/architecture/0.2.2> ;
+  owl:versionInfo "0.2.2 draft" ;
+  owl:imports <https://fitzgeraldsystems.com/ontology/rso/core/0.2.1> ;
+  dcterms:license <https://fitzgeraldsystems.com/ontology/rso/license.md> ;
+  dcterms:rightsHolder "Terry Fitzgerald" ;
   rdfs:label "RSO architecture and STPA control-structure view"@en ;
   dcterms:source "Leveson and Thomas, STPA Handbook, MIT-STAMP-001 (2018), chapter 2, step 2" ;
   rdfs:comment "SAO-inspired architecture vocabulary, not an import of SAO. Architecture specifications do not assert physical implementation or occurrence. SHACL checks authored structure; transfer equivalence, semantic preservation and behavior require external evaluation."@en,

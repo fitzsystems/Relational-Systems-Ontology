@@ -8,9 +8,12 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix ex: <https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door> a owl:Ontology ;
-  owl:imports <https://fitzgeraldsystems.com/ontology/rso/architecture> ;
+  owl:imports <https://fitzgeraldsystems.com/ontology/rso/architecture/0.2.2> ;
+  dcterms:license <https://fitzgeraldsystems.com/ontology/rso/license.md> ;
+  dcterms:rightsHolder "Terry Fitzgerald" ;
   rdfs:comment "Hypothetical design fixture only. No installation, test result, hazard conclusion or rail safety requirement is asserted."@en .
 
 ex:DoorDesign a arch:ArchitectureDefinition .
