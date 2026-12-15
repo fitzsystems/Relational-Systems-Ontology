@@ -1,0 +1,54 @@
+# =====================================================================
+# RSO ontology publishing rules
+# Location on server: public_html/ontology/.htaccess
+# Source of truth: site/ontology/.htaccess in the GitHub repo
+#   (uploaded automatically by the publish-ontology workflow; do not
+#    edit it on the server, or the next release will overwrite your edit)
+#
+# Public IRIs (use these in the .ttl files):
+#   https://fitzgeraldsystems.com/ontology/rso/core          ontology IRI
+#   https://fitzgeraldsystems.com/ontology/rso/core/0.2.0    version IRI
+#   https://fitzgeraldsystems.com/ontology/rso/core#Term     terms
+#   (same pattern for /rso/arch and, later, /rso/stpa)
+#
+# Storage layout (never part of the IRIs):
+#   rso/model/<module-folder>/<version>/<module-folder>.ttl
+#   rso/examples/<file>.ttl
+#
+# Releasing a new module version:
+#   1. Update that module's "latest" line in section 1 and commit
+#   2. Push a tag such as core-v0.3.0; the workflow does the rest
+#   Never edit or delete a released version folder.
+# =====================================================================
+
+# --- Server settings ---------------------------------------------------
+Options -Indexes
+
+AddType text/turtle .ttl
+AddCharset utf-8 .ttl
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.ttl$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+</IfModule>
+
+RewriteEngine On
+RewriteBase /ontology/
+
+# --- 1. Ontology IRI -> latest version of each module (303 redirect) ---
+RewriteRule ^rso/core/?$  rso/core/0.2.0  [R=303,L]
+RewriteRule ^rso/arch/?$  rso/arch/0.2.0  [R=303,L]
+# RewriteRule ^rso/stpa/?$  rso/stpa/0.1.0  [R=303,L]
+
+# --- 2. Version IRI -> the stored file --------------------------------
+RewriteRule ^rso/core/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-core/$1/rso-core.ttl          [L]
+RewriteRule ^rso/arch/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-arch-ext/$1/rso-arch-ext.ttl  [L]
+# RewriteRule ^rso/stpa/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/rso-stpa-view/$1/rso-stpa-view.ttl [L]
+
+# --- 3. Examples -------------------------------------------------------
+RewriteRule ^rso/examples/train-door/?$  rso/examples/rso-train-door-example.ttl  [L]
+
+# --- 4. Convenience: storage folder URLs return the file instead of 403
+RewriteRule ^rso/model/(rso-[a-z-]+)/([0-9]+\.[0-9]+\.[0-9]+)/?$  rso/model/$1/$2/$1.ttl  [L]
