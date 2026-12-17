@@ -1,4 +1,4 @@
-# RSO 0.3.0 draft.
+# RSO 0.3.1 draft.
 # Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
 
 @prefix rso: <https://fitzgeraldsystems.com/ontology/rso/core#> .
@@ -13,7 +13,7 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://fitzgeraldsystems.com/ontology/rso/core> a owl:Ontology ;
-  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/core/0.3.0> ; owl:versionInfo "0.3.0 draft" ;
+  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/core/0.3.1> ; owl:versionInfo "0.3.1 draft" ;
   owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.ttl>,
     <https://www.commoncoreontologies.org/2026-08-13/InformationEntityOntology>,
     <https://www.commoncoreontologies.org/2026-08-13/ArtifactOntology> ;
@@ -36,7 +36,7 @@ rso:TerminalSystemModel a owl:Class ; rdfs:label "terminal system model"@en ;
 rso:TimeSystemModel a owl:Class ; rdfs:label "time system model"@en ;
   rdfs:subClassOf rso:RelationalSystemModel ;
   skos:definition "A relational system model whose coordinates take trajectories over a common declared time set as values, so that its relation holds between whole trajectories rather than instantaneous values."@en ;
-  skos:editorialNote "Following Mesarovic's general time systems. A terminal time system specifies S as a subset of A^T times B^T. That all coordinates share one time set is checked outside OWL. Coordinates over different time sets or sampling bases are distinct definitions related by an explicit relation specification."@en .
+  skos:editorialNote "Following Mesarovic's general time systems. A terminal time system specifies S as a subset of A^T times B^T. That all coordinates share the model's one time set is checked by a SHACL shape, not by OWL. Coordinates over different time sets or sampling bases are distinct definitions related by an explicit relation specification."@en .
 
 rso:ModelSignature a owl:Class ; rdfs:label "model signature"@en ;
   rdfs:subClassOf cco:ont00000958 ;
@@ -86,21 +86,22 @@ rso:RelationSpecification a owl:Class ; rdfs:label "relation specification"@en ;
 
 rso:PredictiveRelationSpecification a owl:Class ; rdfs:label "predictive relation specification"@en ;
   rdfs:subClassOf rso:RelationSpecification ;
-  skos:definition "A relation specifying modeled possibilities under stated assumptions."@en .
+  skos:definition "A relation specifying modeled possibilities under stated assumptions."@en ;
+  skos:editorialNote "Deliberately left under generic information content (CCO ont00000958). A prediction neither records what was observed, as descriptive content does, nor states what should be the case, as directive content does."@en .
 
 rso:ObservedRelationSpecification a owl:Class ; rdfs:label "observed relation specification"@en ;
-  rdfs:subClassOf rso:RelationSpecification ;
+  rdfs:subClassOf rso:RelationSpecification, cco:ont00000853 ;
   skos:definition "A relation specifying tuples derived from observations under a declared interpretation."@en .
 
 rso:TimeInvariantRelationSpecification a owl:Class ; rdfs:label "time-invariant relation specification"@en ;
   rdfs:subClassOf rso:RelationSpecification ;
   skos:definition "A relation specification over trajectory coordinates asserting that the relation is closed under time shifts of its time set."@en ;
-  rdfs:comment "Stationarity is a declaration for an evaluator to check, not an inference."@en .
+  rdfs:comment "Stationarity is a declaration for an evaluator to check, not an inference. A SHACL shape checks that every coordinate of the relation's signature has a trajectory domain and that all of them are over one time set."@en .
 
 rso:NonanticipatoryRelationSpecification a owl:Class ; rdfs:label "nonanticipatory relation specification"@en ;
   rdfs:subClassOf rso:RelationSpecification ;
   skos:definition "A relation specification over a terminal time system asserting that output trajectories up to any time depend only on input trajectories up to that time."@en ;
-  rdfs:comment "Causality is a declaration for an evaluator to check, not an inference."@en .
+  rdfs:comment "Causality is a declaration for an evaluator to check, not an inference. SHACL shapes check that the signature's coordinates have trajectory domains over one time set, and that the signature has input and output slots."@en .
 
 rso:PrescribedRelationSpecification a owl:Class ; rdfs:label "prescribed relation specification"@en ;
   rdfs:subClassOf rso:RelationSpecification, cco:ont00000965 ;
@@ -146,11 +147,11 @@ rso:FeedbackCompositionSpecification a owl:Class ; rdfs:label "feedback composit
   skos:editorialNote "In a time system, a well-defined feedback composition usually requires a delay or strict nonanticipation somewhere in the loop. State that condition explicitly."@en .
 
 rso:GoalSpecification a owl:Class ; rdfs:label "goal specification"@en ;
-  rdfs:subClassOf cco:ont00000958 ;
+  rdfs:subClassOf cco:ont00000965 ;
   skos:definition "Information specifying Mesarovic's performance mapping G, contextual reference mapping T and satisfaction relation R."@en .
 
 rso:AcceptanceCriterion a owl:Class ; rdfs:label "acceptance criterion"@en ;
-  rdfs:subClassOf rso:GoalSpecification, cco:ont00000965 ;
+  rdfs:subClassOf rso:GoalSpecification ;
   skos:definition "A goal used to prescribe acceptance under specified conditions."@en .
 
 rso:PerformanceMapping a owl:Class ; rdfs:label "performance mapping"@en ;
@@ -290,6 +291,8 @@ rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an exp
 
 # Logical constraints. OWL existential restrictions are not closed-world checks.
 rso:RelationalSystemModel owl:disjointWith bfo:BFO_0000015, bfo:BFO_0000040 .
+# Restates CCO's axiom so that RSO's descriptive and directive classes stay disjoint without the CCO import.
+cco:ont00000853 owl:disjointWith cco:ont00000965 .
 rso:ObservedTrace owl:disjointWith rso:SimulatedTrace .
 rso:TimeSetSpecification owl:disjointWith rso:TrajectoryDomainSpecification .
 [] a owl:AllDisjointClasses ; owl:members (rso:PredictiveRelationSpecification rso:ObservedRelationSpecification rso:PrescribedRelationSpecification) .
@@ -386,6 +389,56 @@ SELECT $this WHERE { $this rso:hasSignature ?sig .
 { FILTER NOT EXISTS { ?sig rso:hasSlot/rso:terminalRole rso:InputRole } }
 UNION { FILTER NOT EXISTS { ?sig rso:hasSlot/rso:terminalRole rso:OutputRole } }
 UNION { ?sig rso:hasSlot ?s . FILTER NOT EXISTS { ?s rso:terminalRole ?r } } }
+""" ] .
+
+rso:TimeDependentRelationShape a sh:NodeShape ;
+  sh:targetClass rso:TimeInvariantRelationSpecification, rso:NonanticipatoryRelationSpecification ;
+  rdfs:comment "Time invariance and nonanticipation are meaningful only for relations between trajectories over one time set."@en ;
+  sh:property [ sh:path rso:relationSignature ; sh:minCount 1 ;
+    sh:message "A time-invariant or nonanticipatory relation must declare its signature." ] ;
+  sh:sparql [ sh:message "Coordinate {?value} of this time-invariant or nonanticipatory relation has no trajectory value domain." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT $this ?value WHERE { $this rso:relationSignature/rso:hasSlot/rso:slotCoordinate ?value .
+FILTER NOT EXISTS { ?value rso:hasValueDomain ?d . ?d rdf:type/rdfs:subClassOf* rso:TrajectoryDomainSpecification . } }
+""" ] ;
+  sh:sparql [ sh:message "Trajectory domain {?value} in the signature of this relation does not declare its time set." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT $this ?value WHERE { $this rso:relationSignature/rso:hasSlot/rso:slotCoordinate/rso:hasValueDomain ?value .
+?value rdf:type/rdfs:subClassOf* rso:TrajectoryDomainSpecification .
+FILTER NOT EXISTS { ?value rso:overTimeSet ?t . } }
+""" ] ;
+  sh:sparql [ sh:message "The coordinates of this relation are over different time sets, including {?value}." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT DISTINCT $this ?value WHERE { $this rso:relationSignature ?sig .
+?sig rso:hasSlot/rso:slotCoordinate/rso:hasValueDomain/rso:overTimeSet ?value, ?other .
+FILTER (?value != ?other) }
+""" ] .
+
+rso:TimeSystemModelShape a sh:NodeShape ;
+  sh:targetClass rso:TimeSystemModel ; sh:targetSubjectsOf rso:hasTimeSet ;
+  rdfs:comment "All coordinates of a time system take trajectories over the one time set the model declares."@en ;
+  sh:property [ sh:path rso:hasTimeSet ; sh:class rso:TimeSetSpecification ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:message "A time-system model declares exactly one time set." ] ;
+  sh:sparql [ sh:message "Signature {?sig} of this time-system model, or of one of its relations, has a trajectory domain over time set {?value}, not over the model's time set." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT DISTINCT $this ?sig ?value WHERE { $this rso:hasTimeSet ?modelTime .
+{ $this rso:hasSignature ?sig } UNION { $this rso:hasRelation/rso:relationSignature ?sig }
+?sig rso:hasSlot/rso:slotCoordinate/rso:hasValueDomain/rso:overTimeSet ?value .
+FILTER (?value != ?modelTime) }
+""" ] .
+
+rso:NonanticipatoryRelationShape a sh:NodeShape ; sh:targetClass rso:NonanticipatoryRelationSpecification ;
+  rdfs:comment "Nonanticipation relates output trajectories to input trajectories, so the signature needs both partitions."@en ;
+  sh:sparql [ sh:message "Signature {?value} of this nonanticipatory relation has no input slot, has no output slot, or has a slot without a terminal role." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT $this ?value WHERE { $this rso:relationSignature ?value .
+{ FILTER NOT EXISTS { ?value rso:hasSlot/rso:terminalRole rso:InputRole } }
+UNION { FILTER NOT EXISTS { ?value rso:hasSlot/rso:terminalRole rso:OutputRole } }
+UNION { ?value rso:hasSlot ?s . FILTER NOT EXISTS { ?s rso:terminalRole ?r } } }
 """ ] .
 
 rso:AuxiliaryStateShape a sh:NodeShape ; sh:targetSubjectsOf rso:hasConstructiveSpecification ;
