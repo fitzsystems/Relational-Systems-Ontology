@@ -1,4 +1,4 @@
-# RSO architecture and optional STPA control-structure view, draft 0.2.2.
+# RSO architecture and optional STPA control-structure view, draft 0.3.0.
 # Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
 # Replaces model/rso-arch-ext.ttl and model/rso-stpa-view.ttl.
 # Resolve https://fitzgeraldsystems.com/ontology/rso/architecture to this file locally.
@@ -24,9 +24,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://fitzgeraldsystems.com/ontology/rso/architecture> a owl:Ontology ;
-  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/architecture/0.2.2> ;
-  owl:versionInfo "0.2.2 draft" ;
-  owl:imports <https://fitzgeraldsystems.com/ontology/rso/core/0.2.1> ;
+  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/architecture/0.3.0> ;
+  owl:versionInfo "0.3.0 draft" ;
+  owl:imports <https://fitzgeraldsystems.com/ontology/rso/core/0.3.0> ;
   dcterms:license <https://fitzgeraldsystems.com/ontology/rso/license.md> ;
   dcterms:rightsHolder "Terry Fitzgerald" ;
   rdfs:label "RSO architecture and STPA control-structure view"@en ;
@@ -218,7 +218,7 @@ a:ExchangeCoordinateBindingShape a sh:NodeShape ;
 PREFIX a: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
 PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
 SELECT $this WHERE { { $this a:bindsOperandRelation ?rel ; a:bindsModelCoordinate ?coord .
-FILTER NOT EXISTS { ?rel rso:relationSignature/rso:hasCoordinate ?coord . } } }
+FILTER NOT EXISTS { ?rel rso:relationSignature/rso:hasSlot/rso:slotCoordinate ?coord . } } }
 """ ] .
 
 # Endpoint nodes are counted as distinct RDF terms by SHACL. If an identity
@@ -348,7 +348,7 @@ stpa:ProcessStateCorrespondenceShape a sh:NodeShape ;
 PREFIX stpa: <https://fitzgeraldsystems.com/ontology/rso/stpa#>
 PREFIX arch: <https://fitzgeraldsystems.com/ontology/rso/architecture#>
 PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
-SELECT $this WHERE { $this stpa:estimateRelation ?er ; stpa:estimateCoordinate ?e ; stpa:processStateRelation ?pr ; stpa:processStateCoordinate ?p . FILTER(?e = ?p || NOT EXISTS { ?er rso:relationSignature/rso:hasCoordinate ?e . ?pr rso:relationSignature/rso:hasCoordinate ?p . }) }
+SELECT $this WHERE { $this stpa:estimateRelation ?er ; stpa:estimateCoordinate ?e ; stpa:processStateRelation ?pr ; stpa:processStateCoordinate ?p . FILTER(?e = ?p || NOT EXISTS { ?er rso:relationSignature/rso:hasSlot/rso:slotCoordinate ?e . ?pr rso:relationSignature/rso:hasSlot/rso:slotCoordinate ?p . }) }
 """ ] .
 
 # Segment checks are local. They do not prove end-to-end causal continuity,

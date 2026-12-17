@@ -11,7 +11,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door> a owl:Ontology ;
-  owl:imports <https://fitzgeraldsystems.com/ontology/rso/architecture/0.2.2> ;
+  owl:imports <https://fitzgeraldsystems.com/ontology/rso/architecture/0.3.0> ;
   dcterms:license <https://fitzgeraldsystems.com/ontology/rso/license.md> ;
   dcterms:rightsHolder "Terry Fitzgerald" ;
   rdfs:comment "Hypothetical design fixture only. No installation, test result, hazard conclusion or rail safety requirement is asserted."@en .
@@ -60,10 +60,12 @@ ex:ObstructionStatePair a stpa:ProcessStateCorrespondence ;
   stpa:processStateRelation ex:PlantRelation ; stpa:processStateCoordinate ex:PhysicalObstruction .
 ex:EstimateRelation a rso:RelationSpecification ; rso:relationSignature ex:EstimateSignature .
 ex:PlantRelation a rso:RelationSpecification ; rso:relationSignature ex:PlantSignature .
-ex:EstimateSignature a rso:ModelSignature ; rso:hasCoordinate ex:EstimatedObstruction .
-ex:PlantSignature a rso:ModelSignature ; rso:hasCoordinate ex:PhysicalObstruction .
-ex:EstimatedObstruction a rso:CoordinateDefinition ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:ObstructionDomain ;
+ex:EstimateSignature a rso:ModelSignature ; rso:hasSlot ex:EstimateSlot1 .
+ex:EstimateSlot1 a rso:CoordinateSlot ; rso:slotCoordinate ex:EstimatedObstruction ; rso:coordinateIndex "1"^^xsd:positiveInteger .
+ex:PlantSignature a rso:ModelSignature ; rso:hasSlot ex:PlantSlot1 .
+ex:PlantSlot1 a rso:CoordinateSlot ; rso:slotCoordinate ex:PhysicalObstruction ; rso:coordinateIndex "1"^^xsd:positiveInteger .
+ex:EstimatedObstruction a rso:CoordinateDefinition ; rso:hasValueDomain ex:ObstructionDomain ;
   rdfs:label "Controller estimate of obstruction" .
-ex:PhysicalObstruction a rso:CoordinateDefinition ; rso:coordinateIndex "1"^^xsd:positiveInteger ; rso:hasValueDomain ex:ObstructionDomain ;
+ex:PhysicalObstruction a rso:CoordinateDefinition ; rso:hasValueDomain ex:ObstructionDomain ;
   rdfs:label "Physical obstruction state as represented in the plant model" .
 ex:ObstructionDomain a rso:ValueDomainSpecification ; rdfs:comment "Illustrative status domain: present, absent, or unknown." .

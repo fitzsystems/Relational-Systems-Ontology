@@ -7,7 +7,7 @@
 #
 # Public IRIs (use these in the .ttl files):
 #   https://fitzgeraldsystems.com/ontology/rso/core                  ontology IRI
-#   https://fitzgeraldsystems.com/ontology/rso/core/0.2.1            version IRI
+#   https://fitzgeraldsystems.com/ontology/rso/core/0.3.0            version IRI
 #   https://fitzgeraldsystems.com/ontology/rso/core#Term             terms
 #   https://fitzgeraldsystems.com/ontology/rso/architecture          (same pattern)
 #   https://fitzgeraldsystems.com/ontology/rso/examples/stpa-door    example
@@ -47,8 +47,8 @@ RewriteBase /ontology/
 RewriteRule ^rso/arch(/.*)?$  rso/architecture$1  [R=301,L]
 
 # --- 1. Ontology IRI -> latest version of each module (303 redirect) ---
-RewriteRule ^rso/core/?$          rso/core/0.2.1          [R=303,L]
-RewriteRule ^rso/architecture/?$  rso/architecture/0.2.2  [R=303,L]
+RewriteRule ^rso/core/?$          rso/core/0.3.0          [R=303,L]
+RewriteRule ^rso/architecture/?$  rso/architecture/0.3.0  [R=303,L]
 # RewriteRule ^rso/stpa/?$          rso/stpa/0.1.0          [R=303,L]
 
 # --- 2. Version IRI -> the stored file --------------------------------

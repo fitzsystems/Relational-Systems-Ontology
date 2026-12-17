@@ -1,4 +1,4 @@
-# RSO 0.2.1 draft.
+# RSO 0.3.0 draft.
 # Copyright 2026 Terry Fitzgerald. See LICENSE.md and Third-Party-Licenses.md.
 
 @prefix rso: <https://fitzgeraldsystems.com/ontology/rso/core#> .
@@ -8,11 +8,12 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://fitzgeraldsystems.com/ontology/rso/core> a owl:Ontology ;
-  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/core/0.2.1> ; owl:versionInfo "0.2.1 draft" ;
+  owl:versionIRI <https://fitzgeraldsystems.com/ontology/rso/core/0.3.0> ; owl:versionInfo "0.3.0 draft" ;
   owl:imports <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.ttl>,
     <https://www.commoncoreontologies.org/2026-08-13/InformationEntityOntology>,
     <https://www.commoncoreontologies.org/2026-08-13/ArtifactOntology> ;
@@ -20,7 +21,7 @@
   dcterms:source "M. D. Mesarovic, General Systems Theory and Its Mathematical Foundation (1967), DTIC AD0659485, sections 1, 2 and 5." ;
   dcterms:license <https://fitzgeraldsystems.com/ontology/rso/license.md> ;
   dcterms:rightsHolder "Terry Fitzgerald" ;
-  rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Time systems are a specialization in which coordinate value domains are trajectory sets A^T over a declared time set. Validate unique coordinate indices, agreement of signatures and domains, a common time set within a time system, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
+  rdfs:comment "Models encode abstract relations as information content; the sets themselves are not asserted to be BFO entities. Physical realization is optional. Time systems are a specialization in which coordinate value domains are trajectory sets A^T over a declared time set. The SHACL shapes in this file check coordinate slots, indices and terminal roles. Validate agreement of signatures and domains, a common time set within a time system, and explicit completeness outside OWL. Use a separate evaluator for membership, composition, coverage and goal satisfaction. Absent statements are not negative evidence."@en .
 
 # Classes. CCO: 00958 information content; 00853 descriptive; 00965 prescriptive.
 rso:RelationalSystemModel a owl:Class ; rdfs:label "relational system model"@en ;
@@ -29,7 +30,8 @@ rso:RelationalSystemModel a owl:Class ; rdfs:label "relational system model"@en 
 
 rso:TerminalSystemModel a owl:Class ; rdfs:label "terminal system model"@en ;
   rdfs:subClassOf rso:RelationalSystemModel ;
-  skos:definition "A relational system model whose boundary coordinates partition into inputs X and outputs Y, specifying S as a subset of X times Y."@en .
+  skos:definition "A relational system model whose boundary coordinates partition into inputs X and outputs Y, specifying S as a subset of X times Y."@en ;
+  skos:editorialNote "Input and output are roles of a coordinate within one signature, stated with rso:terminalRole on its slot, not types of the coordinate definition. In a series composition the coupling coordinate is an output slot of one operand and an input slot of the next."@en .
 
 rso:TimeSystemModel a owl:Class ; rdfs:label "time system model"@en ;
   rdfs:subClassOf rso:RelationalSystemModel ;
@@ -38,24 +40,25 @@ rso:TimeSystemModel a owl:Class ; rdfs:label "time system model"@en ;
 
 rso:ModelSignature a owl:Class ; rdfs:label "model signature"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "An ordered coordinate scheme. Coordinate indices determine order within this signature."@en .
+  skos:definition "An ordered coordinate scheme. Each coordinate appears through a coordinate slot, whose index determines its position within this signature."@en .
 
 rso:CoordinateDefinition a owl:Class ; rdfs:label "coordinate definition"@en ;
   rdfs:subClassOf cco:ont00000958 ;
-  skos:definition "A signature-local definition of a modeled variable, distinct from what it represents."@en ;
-  skos:editorialNote "Within composition, a coordinate is shared only by reusing the same coordinate definition. Coordinates that differ in domain, units, time basis or interpretation are distinct definitions, and any correspondence between them is itself a relation specification. Do not use owl:sameAs between coordinate definitions to create sharing."@en .
+  skos:definition "A definition of a modeled variable, distinct from what it represents. It appears in signatures through coordinate slots and may appear in several signatures."@en ;
+  skos:editorialNote "Within composition, a coordinate is shared only by reusing the same coordinate definition. Its position and terminal role belong to each slot, not to the definition, so one definition can be an output of one operand and an input of another. Coordinates that differ in domain, units, time basis or interpretation are distinct definitions, and any correspondence between them is itself a relation specification. Do not use owl:sameAs between coordinate definitions to create sharing."@en .
 
-rso:InputCoordinate a owl:Class ; rdfs:label "input coordinate"@en ;
-  rdfs:subClassOf rso:CoordinateDefinition ;
-  skos:definition "A coordinate in the terminal input partition."@en .
+rso:CoordinateSlot a owl:Class ; rdfs:label "coordinate slot"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "The occurrence of one coordinate definition at one position within one signature, with its terminal role in that signature if any."@en .
 
-rso:OutputCoordinate a owl:Class ; rdfs:label "output coordinate"@en ;
-  rdfs:subClassOf rso:CoordinateDefinition ;
-  skos:definition "A coordinate in the terminal output partition."@en .
+rso:TerminalRole a owl:Class ; rdfs:label "terminal role"@en ;
+  rdfs:subClassOf cco:ont00000958 ;
+  skos:definition "A controlled code for the partition of a terminal signature that a coordinate slot belongs to."@en .
 
 rso:AuxiliaryStateCoordinate a owl:Class ; rdfs:label "auxiliary state coordinate"@en ;
   rdfs:subClassOf rso:CoordinateDefinition ;
-  skos:definition "A coordinate used in a constructive specification but not exposed at the terminal boundary."@en ;
+  skos:definition "A coordinate used in a constructive specification but not exposed at the terminal boundary of the model that the specification constructs."@en ;
+  rdfs:comment "Auxiliary relative to that model only. The same definition may appear in an operand's signature, including at the operand's boundary, so it is not disjoint from coordinates with a terminal role elsewhere. A SHACL shape checks that it is not in a slot of the constructed model's own signature."@en ;
   skos:editorialNote "In a time system, a state coordinate may take state trajectories as values, or a state-object value domain used by a state-transition specification. Declare which."@en .
 
 rso:ValueDomainSpecification a owl:Class ; rdfs:label "value domain specification"@en ;
@@ -205,7 +208,16 @@ rso:hasRelation a owl:ObjectProperty ; rdfs:label "has relation"@en ;
 rso:relationSignature a owl:ObjectProperty ; rdfs:label "relation signature"@en ;
   rdfs:domain rso:RelationSpecification ; rdfs:range rso:ModelSignature .
 rso:hasCoordinate a owl:ObjectProperty ; rdfs:label "has coordinate"@en ;
-  rdfs:domain rso:ModelSignature ; rdfs:range rso:CoordinateDefinition .
+  rdfs:domain rso:ModelSignature ; rdfs:range rso:CoordinateDefinition ;
+  owl:propertyChainAxiom (rso:hasSlot rso:slotCoordinate) ;
+  rdfs:comment "Shortcut entailed by rso:hasSlot followed by rso:slotCoordinate. Author slots, not this property, so that every coordinate has an index and, in a terminal signature, a role."@en .
+rso:hasSlot a owl:ObjectProperty, owl:InverseFunctionalProperty ; rdfs:label "has slot"@en ;
+  rdfs:domain rso:ModelSignature ; rdfs:range rso:CoordinateSlot ;
+  rdfs:comment "A slot belongs to one signature only."@en .
+rso:slotCoordinate a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "slot coordinate"@en ;
+  rdfs:domain rso:CoordinateSlot ; rdfs:range rso:CoordinateDefinition .
+rso:terminalRole a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:label "terminal role"@en ;
+  rdfs:domain rso:CoordinateSlot ; rdfs:range rso:TerminalRole .
 rso:hasValueDomain a owl:ObjectProperty ; rdfs:label "has value domain"@en ;
   rdfs:domain rso:CoordinateDefinition ; rdfs:range rso:ValueDomainSpecification .
 rso:hasTimeSet a owl:ObjectProperty ; rdfs:label "has time set"@en ;
@@ -261,8 +273,9 @@ rso:groundedOccurrence a owl:ObjectProperty ; rdfs:label "grounded occurrence"@e
 rso:expressionLanguage a owl:ObjectProperty ; rdfs:label "expression language"@en ;
   rdfs:domain cco:ont00000958 ; rdfs:range rso:ExpressionLanguage ;
   rdfs:comment "Declares how the subject's rso:formalExpression is to be read by an evaluator."@en .
-rso:coordinateIndex a owl:DatatypeProperty ; rdfs:label "coordinate index"@en ;
-  rdfs:domain rso:CoordinateDefinition ; rdfs:range xsd:positiveInteger .
+rso:coordinateIndex a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:label "coordinate index"@en ;
+  rdfs:domain rso:CoordinateSlot ; rdfs:range xsd:positiveInteger ;
+  rdfs:comment "Position of the slot within its signature. Indices are unique and contiguous from 1 within a signature; a SHACL shape checks this."@en .
 rso:encodedValue a owl:DatatypeProperty ; rdfs:label "encoded value"@en ;
   rdfs:domain rso:CoordinateBinding ; rdfs:range rdfs:Literal .
 rso:formalExpression a owl:DatatypeProperty ; rdfs:label "formal expression"@en ;
@@ -276,7 +289,6 @@ rso:hasMemberTuple rdfs:comment "Positive membership only. Use separate relation
 rso:formalExpression rdfs:comment "Text only; not executable OWL. Declare an expression language with rso:expressionLanguage before using an evaluator; undeclared expressions are not evaluated."@en .
 
 # Logical constraints. OWL existential restrictions are not closed-world checks.
-[] a owl:AllDisjointClasses ; owl:members (rso:InputCoordinate rso:OutputCoordinate rso:AuxiliaryStateCoordinate) .
 rso:RelationalSystemModel owl:disjointWith bfo:BFO_0000015, bfo:BFO_0000040 .
 rso:ObservedTrace owl:disjointWith rso:SimulatedTrace .
 rso:TimeSetSpecification owl:disjointWith rso:TrajectoryDomainSpecification .
@@ -287,6 +299,12 @@ rso:Pass a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "pass"@en .
 rso:Fail a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "fail"@en .
 rso:InsufficientEvidence a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "insufficient evidence"@en .
 rso:NotApplicable a owl:NamedIndividual, rso:AssessmentOutcome ; rdfs:label "not applicable"@en .
+rso:TerminalRole owl:equivalentClass [ a owl:Class ; owl:oneOf (rso:InputRole rso:OutputRole) ] .
+[] a owl:AllDifferent ; owl:distinctMembers (rso:InputRole rso:OutputRole) .
+rso:InputRole a owl:NamedIndividual, rso:TerminalRole ; rdfs:label "input role"@en ;
+  skos:definition "The slot's coordinate is in the input partition X of its terminal signature."@en .
+rso:OutputRole a owl:NamedIndividual, rso:TerminalRole ; rdfs:label "output role"@en ;
+  skos:definition "The slot's coordinate is in the output partition Y of its terminal signature."@en .
 rso:RelationalSystemModel rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:hasSignature ; owl:someValuesFrom rso:ModelSignature ],
   [ a owl:Restriction ; owl:onProperty rso:hasScope ; owl:someValuesFrom rso:ModelScopeSpecification ],
@@ -294,7 +312,10 @@ rso:RelationalSystemModel rdfs:subClassOf
 rso:RelationSpecification rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:relationSignature ; owl:someValuesFrom rso:ModelSignature ] .
 rso:ModelSignature rdfs:subClassOf
-  [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:CoordinateDefinition ] .
+  [ a owl:Restriction ; owl:onProperty rso:hasSlot ; owl:someValuesFrom rso:CoordinateSlot ] .
+rso:CoordinateSlot rdfs:subClassOf
+  [ a owl:Restriction ; owl:onProperty rso:slotCoordinate ; owl:someValuesFrom rso:CoordinateDefinition ],
+  [ a owl:Restriction ; owl:onProperty rso:coordinateIndex ; owl:someValuesFrom xsd:positiveInteger ] .
 rso:CoordinateDefinition rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:hasValueDomain ; owl:someValuesFrom rso:ValueDomainSpecification ] .
 rso:TupleSpecification rdfs:subClassOf
@@ -324,7 +345,52 @@ rso:TimeSystemModel rdfs:subClassOf
 rso:TerminalSystemModel rdfs:subClassOf
   [ a owl:Restriction ; owl:onProperty rso:hasSignature ; owl:allValuesFrom
     [ a owl:Class ; owl:intersectionOf (rso:ModelSignature
-      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:InputCoordinate ]
-      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:someValuesFrom rso:OutputCoordinate ]
-      [ a owl:Restriction ; owl:onProperty rso:hasCoordinate ; owl:allValuesFrom
-        [ a owl:Class ; owl:unionOf (rso:InputCoordinate rso:OutputCoordinate) ] ]) ] ] .
+      [ a owl:Restriction ; owl:onProperty rso:hasSlot ; owl:someValuesFrom
+        [ a owl:Restriction ; owl:onProperty rso:terminalRole ; owl:hasValue rso:InputRole ] ]
+      [ a owl:Restriction ; owl:onProperty rso:hasSlot ; owl:someValuesFrom
+        [ a owl:Restriction ; owl:onProperty rso:terminalRole ; owl:hasValue rso:OutputRole ] ]
+      [ a owl:Restriction ; owl:onProperty rso:hasSlot ; owl:allValuesFrom
+        [ a owl:Restriction ; owl:onProperty rso:terminalRole ; owl:someValuesFrom rso:TerminalRole ] ]) ] ] .
+
+# SHACL shapes. Run on the authored graph; OWL restrictions above do not reject missing statements.
+rso:CoordinateSlotShape a sh:NodeShape ; sh:targetClass rso:CoordinateSlot ;
+  sh:property [ sh:path rso:slotCoordinate ; sh:class rso:CoordinateDefinition ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path rso:coordinateIndex ; sh:datatype xsd:positiveInteger ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path rso:terminalRole ; sh:in (rso:InputRole rso:OutputRole) ; sh:maxCount 1 ] ;
+  sh:property [ sh:path [ sh:inversePath rso:hasSlot ] ; sh:class rso:ModelSignature ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:message "A coordinate slot belongs to exactly one signature." ] .
+
+rso:ModelSignatureShape a sh:NodeShape ; sh:targetClass rso:ModelSignature ;
+  sh:property [ sh:path rso:hasSlot ; sh:class rso:CoordinateSlot ; sh:minCount 1 ] ;
+  sh:sparql [ sh:message "Two slots of this signature have the same coordinate index." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT $this WHERE { $this rso:hasSlot ?s1, ?s2 . ?s1 rso:coordinateIndex ?i . ?s2 rso:coordinateIndex ?j .
+FILTER (?s1 != ?s2 && ?i = ?j) }
+""" ] ;
+  sh:sparql [ sh:message "Coordinate indices of this signature are not contiguous from 1." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT $this WHERE { $this rso:hasSlot ?s . ?s rso:coordinateIndex ?i .
+FILTER NOT EXISTS { $this rso:hasSlot ?p . ?p rso:coordinateIndex ?h . FILTER (?h = ?i - 1) }
+FILTER (?i > 1) }
+""" ] ;
+  sh:sparql [ sh:message "One coordinate definition fills two slots of this signature." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT $this WHERE { $this rso:hasSlot ?s1, ?s2 . ?s1 rso:slotCoordinate ?c . ?s2 rso:slotCoordinate ?c .
+FILTER (?s1 != ?s2) }
+""" ] .
+
+rso:TerminalSystemModelShape a sh:NodeShape ; sh:targetClass rso:TerminalSystemModel ;
+  sh:sparql [ sh:message "A signature of this terminal model has no input slot, has no output slot, or has a slot without a terminal role." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT $this WHERE { $this rso:hasSignature ?sig .
+{ FILTER NOT EXISTS { ?sig rso:hasSlot/rso:terminalRole rso:InputRole } }
+UNION { FILTER NOT EXISTS { ?sig rso:hasSlot/rso:terminalRole rso:OutputRole } }
+UNION { ?sig rso:hasSlot ?s . FILTER NOT EXISTS { ?s rso:terminalRole ?r } } }
+""" ] .
+
+rso:AuxiliaryStateShape a sh:NodeShape ; sh:targetSubjectsOf rso:hasConstructiveSpecification ;
+  sh:sparql [ sh:message "An auxiliary state coordinate of this model's constructive specification is in a slot of the model's own signature." ; sh:select """
+PREFIX rso: <https://fitzgeraldsystems.com/ontology/rso/core#>
+SELECT $this WHERE { $this rso:hasConstructiveSpecification/rso:usesAuxiliaryState ?a ;
+rso:hasSignature/rso:hasSlot/rso:slotCoordinate ?a . }
+""" ] .

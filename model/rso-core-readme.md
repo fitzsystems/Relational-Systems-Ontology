@@ -29,21 +29,21 @@ A tuple `(v1, ..., vn)` belongs to `S` exactly when that combination is permitte
 | Theory concept | RSO core representation | Connection |
 | --- | --- | --- |
 | System boundary and assumptions | `rso:ModelScopeSpecification`, via `rso:hasScope` | States what the relation is intended to describe and under which conditions. |
-| Ordered variables | `rso:ModelSignature` with `rso:hasCoordinate` and `rso:coordinateIndex` | Fixes the coordinates and their ordering. |
+| Ordered variables | `rso:ModelSignature` with `rso:hasSlot`; each `rso:CoordinateSlot` names its coordinate with `rso:slotCoordinate` and its position with `rso:coordinateIndex` | Fixes the coordinates and their ordering. Position belongs to the slot, so one coordinate definition can sit at different indices in different signatures. |
 | Possible values of each variable | `rso:ValueDomainSpecification`, via `rso:hasValueDomain` | Defines each coordinate's domain, including units or time basis where relevant. |
 | Relation `S` | `rso:RelationSpecification`, via `rso:hasRelation` and `rso:relationSignature` | Specifies admissible combinations over a signature. |
 | A member of `S` | `rso:TupleSpecification` and `rso:CoordinateBinding` | Encodes a value assignment per coordinate; `rso:hasMemberTuple` asserts positive membership. |
 | A scoped system model | `rso:RelationalSystemModel` | Groups scope, signature and relation as one information artifact. |
 
-The links are structural: **model → scope/signature/relation → coordinates → domains**, and **relation → member tuples → coordinate/value bindings**. A signature alone does not define behavior; it supplies the space in which a relation is defined. A tuple alone does not establish a system; it is a candidate or asserted member relative to a relation and signature.
+The links are structural: **model → scope/signature/relation → slots → coordinates → domains**, and **relation → member tuples → coordinate/value bindings**. A signature alone does not define behavior; it supplies the space in which a relation is defined. A tuple alone does not establish a system; it is a candidate or asserted member relative to a relation and signature.
 
 ### Terminal systems: inputs and outputs
 
-A terminal system exposes a partition of its boundary coordinates into inputs `X` and outputs `Y`, giving `S ⊆ X × Y`. `rso:TerminalSystemModel` specializes `rso:RelationalSystemModel`; `rso:InputCoordinate` and `rso:OutputCoordinate` identify the two partitions. The notation `(x,y) ∈ S` means that output `y` is compatible with input `x` under the model's scope. It does **not** mean the system must produce exactly one `y`, that `y` has occurred, or that it is acceptable.
+A terminal system exposes a partition of its boundary coordinates into inputs `X` and outputs `Y`, giving `S ⊆ X × Y`. `rso:TerminalSystemModel` specializes `rso:RelationalSystemModel`. Each slot of a terminal signature has a `rso:terminalRole`, either `rso:InputRole` or `rso:OutputRole`, and every terminal signature has at least one of each. Input and output are roles within one signature, not types of the coordinate: in a series composition, the coupling coordinate is an output slot of the first operand and an input slot of the second, and both slots reuse the same coordinate definition. The notation `(x,y) ∈ S` means that output `y` is compatible with input `x` under the model's scope. It does **not** mean the system must produce exactly one `y`, that `y` has occurred, or that it is acceptable.
 
 ## 2. How systems combine: construction, composition and feedback
 
-The relational view supports describing a complex system by relations of constituent systems and rules for combining them. `rso:ConstructiveSpecification` records a method of deriving a relation rather than merely enumerating its tuples. `rso:CompositionSpecification` identifies operand relations using `rso:hasOperandRelation` and describes how shared variables are matched and internal variables projected away. `rso:AuxiliaryStateCoordinate`, referenced by `rso:usesAuxiliaryState`, can represent internal state needed for construction but not exposed at the terminal boundary.
+The relational view supports describing a complex system by relations of constituent systems and rules for combining them. `rso:ConstructiveSpecification` records a method of deriving a relation rather than merely enumerating its tuples. `rso:CompositionSpecification` identifies operand relations using `rso:hasOperandRelation` and describes how shared variables are matched and internal variables projected away. `rso:AuxiliaryStateCoordinate`, referenced by `rso:usesAuxiliaryState`, can represent internal state needed for construction but not exposed at the terminal boundary of the constructed model. It may still appear in an operand's signature, including at that operand's boundary.
 
 Conceptually, if `S1(x,z)` and `S2(z,y)` share an internal variable `z`, their external composite relation is:
 
