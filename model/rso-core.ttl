@@ -241,7 +241,8 @@ rso:usesAuxiliaryState a owl:ObjectProperty ; rdfs:label "uses auxiliary state"@
 rso:hasOperandRelation a owl:ObjectProperty ; rdfs:label "has operand relation"@en ;
   rdfs:domain rso:CompositionSpecification ; rdfs:range rso:RelationSpecification .
 rso:hasDecisionRule a owl:ObjectProperty ; rdfs:label "has decision rule"@en ;
-  rdfs:domain rso:FeedbackCompositionSpecification ; rdfs:range rso:DecisionRuleSpecification .
+  rdfs:domain rso:ConstructiveSpecification ; rdfs:range rso:DecisionRuleSpecification ;
+  rdfs:comment "Any construction may use a decision rule, open-loop or closed-loop; using one does not make a construction a feedback composition. A model whose behavior is itself given by a decision rule references it with rso:hasConstructiveSpecification."@en .
 rso:hasPerformanceMapping a owl:ObjectProperty ; rdfs:label "has performance mapping"@en ;
   rdfs:domain rso:GoalSpecification ; rdfs:range rso:PerformanceMapping .
 rso:hasReferenceMapping a owl:ObjectProperty ; rdfs:label "has reference mapping"@en ;
